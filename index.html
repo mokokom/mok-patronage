@@ -346,27 +346,56 @@ function renderGigot(base,m){
   const X=m.wrist+1+2*m.underlap,Y=m.forearm+1+2*m.underlap;
   const lift=15;
   const spreadAtCap=7,spreadAtCut=3;
-  const boundsAt=x=>{
-    const i=capPoints.findIndex(p=>p[0]>=x);
-    const a=capPoints[Math.max(0,i-1)],b=capPoints[i];
-    return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
-  };
   const quarter=base.biceps/4;
-  const outerBack=[D[0]-2*spreadAtCap,height+lift],outerFront=[G[0]+2*spreadAtCap,height+lift];
-  const newCap=smooth([outerBack,
-    [-quarter-2*spreadAtCap,boundsAt(-quarter)+lift],
-    [-quarter-spreadAtCap,(boundsAt(-quarter)+lift)*.55],
-    [0,0],
-    [quarter+spreadAtCap,(boundsAt(quarter)+lift)*.55],
-    [quarter+2*spreadAtCap,boundsAt(quarter)+lift],outerFront],3);
+
+  // Split at the quarter marks, then place each piece without stretching it.
+  // The middle opening is 2 × 7 cm at the top and 2 × 3 cm at the cut.
+  function placeSide(sign,edge){
+    const slitX=sign*quarter;
+    const inside=capPoints.findIndex(([x])=>x>=slitX);
+    const before=capPoints[inside-1],after=capPoints[inside];
+    const slit=mix(before,after,(slitX-before[0])/(after[0]-before[0]));
+    const slitBottom=[slitX,cut];
+    function place(top,bottom,bottomTarget,topX){
+      const sine=(bottomTarget[0]-topX)/(bottom[1]-top[1]);
+      if(Math.abs(sine)>=1) throw Error("Le haut est trop court pour les écartements de la gigot.");
+      const cosine=Math.sqrt(1-sine*sine);
+      return ([x,y])=>{
+        const dx=x-bottom[0],dy=y-bottom[1];
+        return [bottomTarget[0]+cosine*dx+sine*dy,bottomTarget[1]-sine*dx+cosine*dy];
+      };
+    }
+    const inner=place([0,0],[0,cut],[sign*spreadAtCut,cut+lift],sign*spreadAtCap);
+    const innerBottom=inner(slitBottom);
+    const outer=place(slit,slitBottom,[innerBottom[0]+sign*spreadAtCut,innerBottom[1]],inner(slit)[0]+sign*spreadAtCap);
+    const originalSide=sign<0 ? [...capPoints.slice(0,inside),slit] : [...capPoints.slice(inside).reverse(),slit];
+    return {trim:originalSide.map(outer),hem:outer(edge)};
+  }
+  const back=placeSide(-1,backCut),front=placeSide(1,frontCut);
+  const outerBack=back.trim[0],outerFront=front.trim[0];
+
+  // Keep the relocated outer curves. Blend their tangents into the raised apex.
+  const apex=[0,0];
+  function crown(trim){
+    const end=trim.at(-1),previous=trim.at(-2);
+    const span=Math.abs(end[0]);
+    const dx=end[0]-previous[0],dy=end[1]-previous[1];
+    const run=Math.min(span*.35,Math.abs(dx)*end[1]*.6/Math.max(.01,Math.abs(dy)));
+    const control=[end[0]-Math.sign(end[0])*run,Math.max(0,end[1]+dy*run/Math.max(.01,Math.abs(dx)))];
+    const atApex=[end[0]*.56,0];
+    return Array.from({length:65},(_,step)=>{
+      const t=step/64;
+      return mix(mix(mix(end,control,t),mix(control,atApex,t),t),mix(mix(control,atApex,t),mix(atApex,apex,t),t),t);
+    });
+  }
+  const newCap=[...back.trim,...crown(back.trim).slice(1),...crown(front.trim).reverse().slice(1,-1),...front.trim.slice().reverse()];
   const cap=lengthOf(newCap);
   const ease=cap-m.back-m.front;
   const capMarks=ease>=0
     ? markAt(newCap,m.back)+markAt(newCap,cap-m.front)+markAt(newCap,m.back+ease/2) : "";
   const upperY=cut+lift;
-  const upperBack=[backCut[0]-2*spreadAtCut,upperY+.5];
-  const upperFront=[frontCut[0]+2*spreadAtCut,upperY+.5];
-  const upperBottom=smooth([upperFront,[0,upperY],upperBack]);
+  const upperBottom=smooth([front.hem,[0,upperY],back.hem]);
+  const topHeight=(outerBack[1]+outerFront[1])/2;
   const upperOutline=[...newCap,...upperBottom];
   const upper=variantGeometry(upperOutline,
     capMarks+line(0,2,0,upperY-1,dash)+label(0,upperY+1.35,"haut · froncer la tête",.67));
@@ -378,12 +407,13 @@ function renderGigot(base,m){
   const fold=(side)=>line(side*(Y/2-m.underlap),lowerTop+.5,side*(X/2-m.underlap),lowerBottom+.5,dash);
   const finishedJoin=Y-2*m.underlap;
   // Place the lower piece on its own printable sheet grid next to the upper.
-  const shift=outerFront[0]+Math.max(X,Y)/2+3;
+  const upperRight=Math.max(...upperOutline.map(p=>p[0]));
+  const shift=upperRight+Math.max(X,Y)/2+3;
   const lower=variantGeometry([...top,...bottom],
     fold(-1)+fold(1)+line(0,lowerTop+1,0,lowerBottom-1,dash)+
     label(0,lowerTop-1,`Y · ${format(Y)}`,.65)+label(0,lowerBottom+1.5,`X · ${format(X)}`,.65)+
     label(0,(lowerTop+lowerBottom)/2,"bas ajusté",.66));
-  const guides=measureGuides({...base,D:outerBack,G:outerFront,capPoints:newCap,cap,ease,height:height+lift},m,bottom,upperY);
+  const guides=measureGuides({...base,D:outerBack,G:outerFront,capPoints:newCap,cap,ease,height:topHeight},m,bottom,upperY);
   const onLower=points=>points.map(([x,y])=>[x+shift,y]);
   guides.wrist=[onLower(bottom)];
   guides.forearm=[onLower(top)];
@@ -394,9 +424,9 @@ function renderGigot(base,m){
   return {...base,guides,geometry:upper+`<g transform="translate(${shift} 0)">${lower}</g>`,
     left:Math.min(...upperOutline.map(p=>p[0]))-.5,
     right:Math.max(...upperOutline.map(p=>p[0]),shift+Math.max(X,Y)/2)+.5,
-    hem:Math.max(upperY+.5,lowerBottom+.5),wrist:X,cap,ease,height:height+lift,
+    hem:Math.max(...upperOutline.map(p=>p[1]),lowerBottom+.5),wrist:X,cap,ease,height:topHeight,
     name:"manche gigot",
-    note:`Fronces prévues à la tête : ${format(Math.max(0,ease))}. Bas ajusté de ${format(lowerHeight)} de haut, avec Y = ${format(Y)} et X = ${format(X)}, croisures comprises. La courbe supérieure est une interprétation numérique des écartements du cours. Contrôle le raccord sur toile : le bas de la pièce du haut mesure ${format(lengthOf(upperBottom))}, pour ${format(finishedJoin)} en haut de la pièce basse hors croisures. Résorbe l’excédent au montage suivant le rendu voulu.`};
+    note:`Fronces prévues à la tête : ${format(Math.max(0,ease))}. Bas ajusté de ${format(lowerHeight)} de haut, avec Y = ${format(Y)} et X = ${format(X)}, croisures comprises. Le haut est construit en quatre parties avec les écartements du cours. Les courbes finales sont lissées numériquement. Contrôle le raccord sur toile : le bas de la pièce du haut mesure ${format(lengthOf(upperBottom))}, pour ${format(finishedJoin)} en haut de la pièce basse hors croisures. Résorbe l’excédent au montage suivant le rendu voulu.`};
 }
 
 function printPages(pattern){
