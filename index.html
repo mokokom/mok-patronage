@@ -16,12 +16,47 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 .stats #ease-card[data-warning="true"]{background:#fbe5e2;color:#821d19;box-shadow:inset 0 0 0 1px #b64137}#ease-warning{display:block;margin-top:5px;font-size:11px;line-height:1.3;color:inherit}
 .stats .measure-card{text-align:left;cursor:pointer;background:#edeee5;border:1px solid transparent;padding:9px;font-size:12px}.stats .measure-card[aria-pressed="true"],.stats .measure-card:focus-visible{outline:2px solid #476000;outline-offset:1px}.measure-guide{color:#505548;font-size:13px;min-height:2.8em;margin:0 0 8px}.measure-overlay{pointer-events:none;fill:none;stroke:#765700;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
 .base-comparison{display:flex;align-items:center;gap:8px;margin:4px 0 12px;width:fit-content}.base-comparison input{width:16px;height:16px;margin:0;accent-color:#486329}.base-reference{fill:#53708c;fill-opacity:.045;stroke:#526b80;stroke-opacity:.65;stroke-width:1.6;stroke-dasharray:6 4;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.atelier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:20px 0 30px}.atelier-grid a{display:flex;flex-direction:column;gap:10px;padding:20px;background:#fffefa;border:1px solid var(--line);color:var(--ink);text-decoration:none}.atelier-grid a:hover,.atelier-grid a:focus-visible{background:var(--accent)}.atelier-grid strong{font-size:21px}.atelier-grid span,.atelier-back{font-size:14px}.atelier-back{display:inline-block;margin-top:18px;color:inherit}.atelier-back+h1{margin-top:14px}.cat-actions{margin-top:18px}.ease-table{width:100%;border-collapse:collapse;font-size:clamp(11px,2.1vw,15px)}.ease-table th,.ease-table td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}.ease-table thead{background:#edeee5}.ease-table td{white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="screen">
 <header><span class="brand">mok</span><span class="tag">atelier de patronage</span></header>
 <main>
+<section id="home-view">
+<h1>atelier de patronage</h1>
+<p class="intro">Choisis une base à tracer ou explore les règles de coupe à plat.</p>
+<div class="atelier-grid">
+<a href="#manches"><strong>manches</strong><span>manche de base et transformations</span></a>
+<a href="#jupe"><strong>jupe</strong><span>jupe de base, Charlotte et panneaux</span></a>
+<a href="#corsage"><strong>corsage</strong><span>corsage de base et déplacements de pince</span></a>
+<a href="#principes"><strong>grands principes</strong><span>aisance, valeurs de couture et symétrie</span></a>
+</div>
+</section>
+<section id="cat-view" hidden>
+<a class="atelier-back" href="#">← tous les modules</a>
+<h1 id="cat-title"></h1>
+<p class="intro" id="cat-intro"></p>
+<div class="layout">
+<form class="panel" id="cat-form">
+<h2>mesures en cm</h2><div class="fields" id="cat-fields"></div>
+<div class="form-actions cat-actions"><button type="submit" class="primary">voir le tracé</button><button type="button" id="cat-reset">rétablir l’exemple</button></div>
+</form>
+<section class="panel">
+<div class="toolbar"><h2>tracé et calculs</h2><button class="primary" id="cat-print" type="button">imprimer / PDF A4</button></div>
+<div class="mode" id="cat-modes" role="group" aria-label="choix de la transformation"></div>
+<div class="stats" id="cat-stats"></div>
+<label class="base-comparison" id="cat-compare" hidden><input id="cat-base-check" type="checkbox"> afficher le patron de base en transparence</label>
+<p class="error" id="cat-error" role="alert" hidden></p>
+<div id="cat-preview"></div>
+<p class="note" id="cat-notes"></p>
+<p class="note" id="cat-source"></p>
+</section>
+</div>
+</section>
+<section id="sleeve-view" hidden>
+<a class="atelier-back" href="#">← tous les modules</a>
+
 <h1>patronage de manche</h1>
 <p class="intro">Trace la manche de base de ton corsage, puis explore les transformations à partir des mêmes mesures.</p>
 <div class="layout">
@@ -65,6 +100,7 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 <article><h3>manche gigot</h3><p id="gigot-hint"></p><button type="button" id="try-gigot" disabled>afficher la transformation</button></article>
 <article><h3>manche tulipe</h3><p id="tulipe-hint"></p><button type="button" id="try-tulipe" disabled>afficher la transformation</button></article>
 </div>
+</section>
 </section>
 </main>
 </div>
@@ -644,7 +680,8 @@ form.addEventListener("input",update);
 form.addEventListener("change",update);
 form.addEventListener("reset",()=>setTimeout(()=>selectMode("base"),0));
 function preparePrint(){
-  byId("pages").innerHTML=activePattern ? printPages(activePattern) : "";
+  const printable=location.hash==="#manches"?activePattern:catPattern;
+  byId("pages").innerHTML=printable ? printPages(printable) : "";
 }
 window.addEventListener("beforeprint",preparePrint);
 byId("print").addEventListener("click",()=>{preparePrint();window.print();});
@@ -653,6 +690,338 @@ byId("startup").hidden=true;
 byId("show-pattern").disabled=false;
 byId("reset").disabled=false;
 for(const variant of modes) byId("mode-"+variant).disabled=false;
+// Les trois modules partagent l’affichage et l’impression de l’atelier.
+const catNode=id=>document.getElementById("cat-"+id);
+const courseModules={
+  jupe:{name:"patronage de jupe",intro:"Trace le demi-dos et le demi-devant, puis compare les variantes à la base.",fields:[
+    ["waist","tour de taille",66],["hips","tour de bassin",92],["high","hauteur des hanches",9],
+    ["low","hauteur du bassin",20],["length","longueur de jupe",58],["bustGap","écart de poitrine",20]],
+    modes:{base:"jupe de base",charlotte:"jupe Charlotte",panels:"jupe à panneaux",narrow:"panneaux entravés",wide:"panneaux évasés",mermaid:"jupe sirène"},
+    options:{charlotte:[["flare","évasement au côté",1.5],["raise","arrondi du bas au côté",1]],
+      narrow:[["amount","retrait par bord de couture",.5]],wide:[["amount","évasement par bord de couture",1.5]],mermaid:[["amount","évasement depuis le genou",1.5],["extension","allongement",14]]},
+    source:"Jupe de base, p. 4–11 · Charlotte et jupes à panneaux, p. 23–38. Les valeurs d’évasement et d’allongement sont des réglages en taille réelle."},
+  corsage:{name:"patronage de corsage",intro:"Trace le demi-dos et le demi-devant du corsage de base, puis déplace la pince d’épaule.",fields:[
+    ["bust","tour de poitrine",92],["waist","tour de taille",70],["hips","tour de bassin",96],["high","hauteur des hanches",9],["low","hauteur du bassin",20],
+    ["bustHeight","hauteur de poitrine",26.5],["bustGap","écart de poitrine",20],["back","longueur taille dos",42],["front","longueur taille devant",46],
+    ["backWidth","carrure dos",36],["frontWidth","carrure devant",34.5],["neck","tour d’encolure",38],["shoulder","longueur d’épaule",14]],
+    modes:{base:"corsage de base",armhole:"pince d’emmanchure",side:"pince côté",waist:"pince de taille"},
+    source:"Corsage de base, p. 5–11 · déplacements de pince, p. 18–20. Les courbes au pistolet sont lissées numériquement. Vérifie les raccords, la pince fermée et l’aisance sur toile."},
+  principes:{name:"grands principes",intro:"Calcule les mesures avec aisance et compare ligne de couture, ligne de coupe et pièce entière.",fields:[],
+    modes:{ease:"aisance du corsage",allowance:"valeurs de couture",mirror:"symétrie au pli"},
+    options:{ease:[["bust","tour de poitrine",89],["waist","tour de taille",75],["hips","tour de bassin",96],["neck","tour de cou",35],["front","carrure devant",34],["back","carrure dos",34]],
+      allowance:[["width","largeur de la pièce d’exercice",12],["height","hauteur de la pièce d’exercice",18],["margin","valeur de couture",1],["hem","valeur d’ourlet",3]],
+      mirror:[["width","largeur de la demi-pièce",12],["height","hauteur de la pièce d’exercice",18],["margin","valeur de couture",1],["hem","valeur d’ourlet",3]]},
+    source:"Grands principes, p. 11 et 15–19. Les valeurs de couture sont à saisir selon la fiche technique. Le rectangle est un exercice de lecture du tracé."}
+};
+const catPath=(points,closed=false)=>`M${pathOf(points)}${closed?" Z":""}`;
+const catStroke=(points,style="")=>`<path d="${catPath(points)}" ${style}/>`;
+const cutLine='stroke-dasharray=".38 .23"';
+const catShape=(points,detail)=>variantGeometry(points,detail);
+const mark=(x,y,title)=>label(x,y,title,.68);
+const catMeasure=(title,value,segments=[])=>({title,value,segments});
+const flip=(theta,[cx,cy])=>(([x,y])=>[cx+Math.cos(theta)*(x-cx)-Math.sin(theta)*(y-cy),cy+Math.sin(theta)*(x-cx)+Math.cos(theta)*(y-cy)]);
+const angle=(from,to)=>Math.atan2(to[1]-from[1],to[0]-from[0]);
+function catPiece(name,points,info="",foldX=0){
+  const bottom=Math.max(...points.map(p=>p[1]));
+  return catShape(points,info+catStroke([[foldX+1,Math.max(2,bottom/3)],[foldX+1,bottom-2]],cutLine)+mark((Math.min(...points.map(p=>p[0]))+Math.max(...points.map(p=>p[0])))/2,bottom+1.25,name));
+}
+function catLayout(name,pieces,stats,notes){
+  let right=0,hem=0,left=0,geometry="";
+  const positions=[];
+  for(const p of pieces){
+    const xs=p.points.map(v=>v[0]),ys=p.points.map(v=>v[1]);
+    const x=right-Math.min(...xs),end=x+Math.max(...xs);
+    positions.push(x);
+    geometry+=`<g transform="translate(${x} 0)">${p.geometry??catPiece(p.label,p.points,p.details,p.foldX)}</g>`;
+    right=end+4;
+    hem=Math.max(hem,...ys);
+  }
+  return {name,geometry,left,right:right-4,hem,positions,stats,notes,pieces};
+}
+function catGuides(pattern){
+  const gh={};
+  for(const [i,p] of pattern.pieces.entries()){
+    for(const [key,segments] of Object.entries(p.guides??{})){
+      (gh[key]??=[]).push(...segments.map(points=>points.map(([x,y])=>[x+pattern.positions[i],y])));
+    }
+  }
+  return gh;
+}
+function drawSkirt(m,mode){
+  if(!(m.high<m.low && m.low<m.length && m.length>12)) throw Error("Les hanches, le bassin et le bas doivent se suivre dans cet ordre.");
+  const half=m.hips/2+1.5,back=half/2-1,front=half/2+1,reduction=half-m.waist/2;
+  if(reduction<0) throw Error("La demi-taille dépasse le demi-bassin avec aisance.");
+  const factor=reduction/14.5;
+  const split=["panels","wide","narrow","mermaid"].includes(mode);
+  const specs=[{key:"dos",width:back,centers:[back/3,back/3+6],darts:[2.1,2.1],depths:[12,12],side:3,drop:.5},
+    {key:"devant",width:front,centers:[m.bustGap/2,(m.bustGap/2+front)/2],darts:[1.8,2],depths:[9,8],side:3.5,drop:0}];
+  const pieces=specs.flatMap(spec=>{
+    const {key,width,centers,darts,depths,side,drop}=spec;
+    const sideIn=side*factor;
+    const waist=width-sideIn;
+    const dartWidth=darts.map(x=>x*factor);
+    const bounds=centers.map((x,i)=>[x-dartWidth[i]/2,x+dartWidth[i]/2]);
+    if(waist<2 || bounds[0][0]<=0 || bounds[1][1]>=waist || bounds[0][1]>=bounds[1][0]) throw Error("Les pinces de l’exemple se chevauchent avec ces mesures. Vérifie la répartition à la taille.");
+    const waistLine=x=>drop+(-1-drop)*Math.pow(Math.max(0,(x-2)/(waist-2)),2);
+    const waistCurve=(a,b)=>Array.from({length:21},(_,i)=>{const x=a+(b-a)*i/20;return [x,waistLine(x)];});
+    const sideCurve=smooth([[waist,-1],[width-sideIn*.23,m.high],[width,m.low]],2);
+    const guides={waist:[waistCurve(0,waist)],hip:[[[0,m.low],[width,m.low]]],high:[[[0,0],[0,m.high]]],low:[[[0,0],[0,m.low]]],length:[[[0,0],[0,m.length]]],bustGap:[]};
+    const dartsTrace=()=>bounds.map(([a,b],i)=>catStroke([[a,waistLine(a)],[centers[i],depths[i]],[b,waistLine(b)]])).join("");
+    const horizontal=catStroke([[0,m.high],[width-sideIn*.23,m.high]],cutLine)+catStroke([[0,m.low],[width,m.low]],cutLine);
+    if(!split){
+      const extension=mode==="charlotte"?m.flare:0,raise=mode==="charlotte"?m.raise:0;
+      if(raise>=m.length-m.low)throw Error("L’arrondi doit rester en dessous du bassin.");
+      const hem=smooth([[width+extension,m.length-raise],[(width+extension)/2,m.length],[0,m.length]]);
+      return [{label:"demi-"+key,points:[...waistCurve(0,waist),...sideCurve.slice(1),...hem],details:dartsTrace()+horizontal,guides}];
+    }
+    // Fuse both darts into the first one. Its legs become the two panel edges.
+    const center=centers[0],halfDart=(dartWidth[0]+dartWidth[1])/2;
+    const a=center-halfDart,b=center+halfDart;
+    if(a<=0 || b>=waist) throw Error("La pince fusionnée sort de la pièce.");
+    const tip=[center,depths[0]];
+    const extra=mode==="narrow"?-m.amount:["wide","mermaid"].includes(mode)?m.amount:0;
+    const extension=mode==="mermaid"?m.extension:0,bottom=m.length+extension;
+    if(Math.abs(extra)>=Math.min(center,width-center)/2)throw Error("L’écart demandé est trop grand pour ces panneaux.");
+    const innerSeam=mode==="mermaid"?[[center,m.length]]:[];
+    return [
+      {label:"milieu "+key,points:[...waistCurve(0,a),tip,...innerSeam,[center+extra,bottom],[0,bottom]],details:"",guides:{length:[[[0,0],[0,bottom]]]}},
+      {label:"côté "+key,points:[...waistCurve(b,waist),...sideCurve.slice(1),...(extension?[[width,m.length]]:[]),[width+extra,bottom],[center-extra,bottom],...innerSeam,tip],details:catStroke([[center+2,m.low],[center+2,bottom-2]],cutLine),foldX:center+2}
+    ];
+  });
+  const stats={hip:catMeasure("demi-bassin avec aisance",half),waist:catMeasure("demi-taille",m.waist/2),darts:catMeasure("valeur à répartir",reduction),length:catMeasure("longueur",m.length+(mode==="mermaid"?m.extension:0))};
+  return catLayout(courseModules.jupe.modes[mode],pieces,stats,
+    "Le tableau du cours donne une répartition pour la T.36. Pour d’autres mesures, l’outil conserve ces proportions. Contrôle le galbe de taille pinces fermées et les longueurs des coutures avant la coupe."+
+    (mode==="narrow"?" Le cours prévoit une fente milieu dos. Son tracé se fait selon la hauteur voulue.":""));
+}
+function drawBodice(m,mode){
+  if(m.high>=m.low||m.front<=m.bustHeight)throw Error("Vérifie les hauteurs de hanche, de bassin et de poitrine.");
+  const y0=Math.max(2,m.front-m.back+2),B=y0+m.back-m.front,W=y0+m.back,H=W+m.low;
+  const chest=y0+m.back/2+1,shoulderLine=chest-(chest-y0)/3;
+  const neck=m.neck/6+.5,backChest=m.bust/4,frontChest=m.bust/4+2,backHip=m.hips/4,frontHip=backHip+2;
+  const backAtWaist=mix([backChest,chest],[backHip,H],(W-chest)/(H-chest))[0];
+  const frontAtWaist=mix([frontChest,chest],[frontHip,H],(W-chest)/(H-chest))[0];
+  const X=backAtWaist+frontAtWaist-m.waist/2-1,Y=X/6;
+  if(Y<0||Y>3)throw Error("La répartition simple du cours ne convient pas à ces mesures. Contrôle la taille et la nécessité d’une seconde pince.");
+  const dart=Y>2?1.5:Y,side=(X-4*dart)/2;
+  const nBack=[neck,y0-2],sBack=[neck+(m.shoulder+.5)*8/Math.hypot(8,3.5),y0-2+(m.shoulder+.5)*3.5/Math.hypot(8,3.5)];
+  const neckBack=smooth([[0,y0],[neck-1.5/Math.SQRT2,y0-1.5/Math.SQRT2],nBack],0);
+  const armBack=smooth([sBack,[m.backWidth/2+1,shoulderLine],[backChest,chest]],2);
+  const neckPoint=[neck,B],leg1=[neck+3.5,B],leg2=[neck+3.5+m.bust/20+1,B];
+  const bust=[m.bustGap/2,B+m.bustHeight];
+  const turn=angle(bust,leg1)-angle(bust,leg2),close=flip(turn,bust),open=flip(-turn,bust);
+  const shoulderGuide=close([leg2[0]+4.5,B+5.5]);
+  const sFront=open(mix(neckPoint,shoulderGuide,m.shoulder/distance(neckPoint,shoulderGuide)));
+  const frontNeck=smooth([[0,B+neck+1.5],[neck-2.5/Math.SQRT2,B+neck+1.5-2.5/Math.SQRT2],neckPoint],0);
+  const armFront=smooth([sFront,[m.frontWidth/2+1,shoulderLine],[frontChest,chest]],2);
+  const backSide=smooth([[backChest,chest],[backAtWaist-side,W],[backHip,H]]);
+  const frontSide=smooth([[frontChest,chest],[frontAtWaist-side,W],[frontHip,H]]);
+  const backDartX=(backAtWaist-side)/2,frontDartX=bust[0];
+  if(Math.min(backDartX,frontDartX,frontAtWaist-side-frontDartX)<=dart || sFront[1]>=shoulderLine)throw Error("Ces mesures ne permettent pas de placer correctement les pinces et l’emmanchure.");
+  const dartPath=(x,top,bottom)=>catStroke([[x,top],[x-dart,W],[x,bottom],[x+dart,W],[x,top]]);
+  const lines=(sideWidth)=>catStroke([[0,W],[sideWidth,W]],cutLine)+catStroke([[0,W+m.high],[sideWidth,W+m.high]],cutLine);
+  const backPiece={label:"demi-dos",points:[...neckBack,...armBack,...backSide.slice(1),[0,H]],details:lines(backAtWaist-side)+dartPath(backDartX,W-12,W+12),
+    guides:{back:[[[0,y0],[0,W]]],backWidth:[[[0,shoulderLine],[m.backWidth/2+1,shoulderLine]]],neck:[neckBack],shoulder:[[nBack,sBack]],waist:[[[0,W],[backAtWaist-side,W]]],hips:[[[0,H],[backHip,H]]],high:[[[0,W],[0,W+m.high]]],low:[[[0,W],[0,H]]],bust:[[[0,chest],[backChest,chest]]]}};
+  const sidePath=[...armFront,...frontSide.slice(1)];
+  let frontOutline,frontDetails;
+  if(mode==="base"){
+    frontOutline=[...frontNeck,leg1,bust,leg2,...sidePath,[0,H]];
+    frontDetails=dartPath(frontDartX,bust[1],W+18);
+  }else{
+    const which=mode==="armhole"?32:mode==="side"?armFront.length-1+16:sidePath.length-1;
+    const stationary=sidePath.slice(which);
+    const pivotEnd=mode==="waist"?[frontDartX+dart,W+18]:sidePath[which];
+    const newTip=mode==="side"?mix(bust,pivotEnd,Math.min(1,3/distance(bust,pivotEnd))):bust;
+    const turned=sidePath.slice(0,which+1).map(close);
+    if(mode==="waist")turned.push(close(pivotEnd));
+    frontOutline=[...frontNeck,leg1,close(leg2),...turned,newTip,pivotEnd,...(mode==="waist"?[[frontDartX-dart,W],[frontDartX-dart,H]]:stationary.slice(1)),[0,H]];
+    frontDetails=mode==="waist"?"":dartPath(frontDartX,bust[1],W+18);
+  }
+  const frontPiece={label:"demi-devant",points:frontOutline,details:lines(frontAtWaist-side)+frontDetails,
+    guides:{front:[[[0,B],[0,W]]],frontWidth:[[[0,shoulderLine],[m.frontWidth/2+1,shoulderLine]]],neck:[frontNeck],bustHeight:[[[0,B],[0,bust[1]]]],bustGap:[[[0,bust[1]],[bust[0],bust[1]]]],waist:[[[0,W],[frontAtWaist-side,W]]],hips:[[[0,H],[frontHip,H]]],bust:[[[0,chest],[frontChest,chest]]]}};
+  return catLayout(courseModules.corsage.modes[mode],[backPiece,frontPiece],{
+    depth:catMeasure("niveau d’emmanchure dos",chest-y0),waist:catMeasure("demi-taille avec aisance",m.waist/2+1),X:catMeasure("valeur à répartir · X",X),Y:catMeasure("répartition initiale · Y",Y)
+  },"Les côtés sont interpolés entre la poitrine et le bassin. Les valeurs de taille obtenues peuvent différer des exemples arrondis du PDF. Pour Y supérieur à 2 cm, les pinces de taille passent à 3 cm au total et le reste est reporté aux côtés. Le chapeau des pinces se vérifie plié.");
+}
+function drawPrinciples(m,mode){
+  if(mode==="ease"){
+    const ease={bust:4,waist:2,hips:4,neck:0,front:1,back:1};
+    const labels={bust:"poitrine",waist:"taille",hips:"bassin",neck:"cou",front:"carrure devant",back:"carrure dos"};
+    return {table:Object.keys(ease).map(k=>[labels[k],m[k],ease[k],m[k]+ease[k]])};
+  }
+  const mirror=mode==="mirror",w=m.width,h=m.height,a=m.margin;
+  if(w<1||h<1)throw Error("Indique des dimensions supérieures à zéro.");
+  const x=mirror?-w:0,max=w,end=h+m.hem;
+  const seam=[[x,0],[max,0],[max,h],[x,h],[x,0]];
+  const cut=[[x-a,-a],[max+a,-a],[max+a,end],[x-a,end]];
+  // Translate marks so the existing A4 origin can be reused.
+  const dy=a+1,move=pts=>pts.map(([vx,y])=>[vx,y+dy]);
+  const geometry=catShape(move(cut),catStroke(move(seam),cutLine)+(mirror?catStroke(move([[0,0],[0,h]]),'stroke-dasharray=".5 .15 .1 .15"'):"")+mark(0,end+dy+1.2,mirror?"pièce entière":"exercice · valeurs de couture"));
+  const pat=catLayout(courseModules.principes.modes[mode],[{points:move(cut),geometry,guides:{width:[move([[x,h/2],[max,h/2]])],height:[move([[max,0],[max,h]])],margin:[move([[max,h/2],[max+a,h/2]])],hem:[move([[w/2,h],[w/2,end]])]}}],{
+    width:catMeasure("largeur de coupe",max-x+2*a),height:catMeasure("hauteur de coupe",end+a)
+  },"Le contour plein indique la coupe. Les pointillés indiquent la couture. En symétrie, le trait mixte montre l’ancien milieu au pli.");
+  return pat;
+}
+
+const moduleValues={};
+const moduleModes={};
+let currentCategory="";
+let catPattern=null;
+let currentGuides={};
+let pickedGuide="";
+let temporaryGuide="";
+function showCatGuide(){
+  const key=temporaryGuide||pickedGuide;
+  const overlay=catNode("overlay");
+  if(overlay) overlay.innerHTML=(currentGuides[key]??[]).map(points=>catStroke(points,'class="measure-overlay"')).join("");
+  for(const button of catNode("stats").querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.guide===pickedGuide));
+}
+function catSummary(m){
+  const mode=moduleModes[currentCategory];
+  const model=courseModules[currentCategory];
+  catPattern=null;
+  currentGuides={};
+  catNode("print").disabled=true;
+  catNode("preview").innerHTML="";
+  catNode("stats").innerHTML="";
+  catNode("notes").textContent="";
+  catNode("error").hidden=true;
+  catNode("compare").hidden=currentCategory==="principes"||mode==="base";
+  try{
+    const render={jupe:drawSkirt,corsage:drawBodice,principes:drawPrinciples}[currentCategory];
+    const p=render(m,mode);
+    if(p.table){
+      catNode("preview").innerHTML=`<table class="ease-table"><thead><tr><th scope="col">mesure</th><th scope="col">corps</th><th scope="col">aisance</th><th scope="col">pour le tracé</th></tr></thead><tbody>
+        ${p.table.map(([name,body,ease,total])=>`<tr><th scope="row">${name}</th><td>${format(body)}</td><td>+${format(ease)}</td><td><strong>${format(total)}</strong></td></tr>`).join("")}</tbody></table>`;
+      catNode("notes").textContent="Le tableau reprend les aisances du cours. Les formules de la page corsage les intègrent déjà dans leur propre construction.";
+      return;
+    }
+    catPattern=p;
+    const base=!catNode("compare").hidden && catNode("base-check").checked ? render(m,"base") : null;
+    let reference="",right=p.right,hem=p.hem;
+    if(base){
+      const panelSkirt=currentCategory==="jupe"&&p.pieces.length===4;
+      for(const [i,piece] of base.pieces.entries()){
+        const index=panelSkirt?i*2:i;
+        const x=p.positions[index]-Math.min(...p.pieces[index].points.map(v=>v[0]));
+        reference+=`<path class="base-reference" transform="translate(${x} 0)" d="${catPath(piece.points,true)}"/>`;
+        right=Math.max(right,x+Math.max(...piece.points.map(v=>v[0])));
+        hem=Math.max(hem,...piece.points.map(v=>v[1]));
+      }
+    }
+    catNode("preview").innerHTML=`<div class="drawing"><svg role="img" aria-label="tracé · ${p.name}" viewBox="-2 -1.7 ${right+4} ${hem+5}">
+      <defs><pattern id="cat-grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#c4c9b7" stroke-width=".045"/></pattern></defs>
+      <rect x="-2" y="-1.7" width="${right+4}" height="${hem+5}" fill="url(#cat-grid)"/>${reference}${p.geometry}<g id="cat-overlay" aria-hidden="true"></g></svg></div>`;
+    currentGuides=catGuides(p);
+    for(const [k,v] of Object.entries(p.stats)){
+      const button=document.createElement(currentGuides[k]?.length?"button":"div");
+      button.className="measure-card";
+      button.innerHTML=`<strong>${format(v.value)}</strong>${v.title}`;
+      if(button.tagName==="BUTTON"){
+        button.type="button";
+        button.dataset.guide=k;
+        wireCatGuide(button,k);
+        button.addEventListener("click",()=>{pickedGuide=pickedGuide===k?"":k;temporaryGuide="";showCatGuide();});
+      }
+      catNode("stats").append(button);
+    }
+    catNode("notes").textContent=p.notes;
+    catNode("print").disabled=false;
+    showCatGuide();
+  }catch(error){
+    catPattern=null;
+    catNode("error").textContent=error.message;
+    catNode("error").hidden=false;
+  }
+}
+function wireCatGuide(node,key){
+  node.addEventListener("pointerenter",event=>{if(event.pointerType!=="touch"){temporaryGuide=key;showCatGuide();}});
+  node.addEventListener("pointerleave",()=>{temporaryGuide="";showCatGuide();});
+  node.addEventListener("focusin",()=>{temporaryGuide=key;showCatGuide();});
+  node.addEventListener("focusout",()=>{temporaryGuide="";showCatGuide();});
+}
+function readCatFields(){
+  const m={};
+  const form=catNode("form");
+  for(const input of form.querySelectorAll("input[data-measure]")){
+    const raw=input.value.trim().replace(",",".");
+    moduleValues[currentCategory][input.name]=input.value;
+    const valid=/^\d+(?:\.\d+)?$/.test(raw) && Number(raw)<=300;
+    input.setAttribute("aria-invalid",String(!valid));
+    if(!valid){
+      catPattern=null;
+      catNode("print").disabled=true;
+      catNode("error").textContent="Entre une mesure en cm entre 0 et 300.";
+      catNode("error").hidden=false;
+      return;
+    }
+    m[input.name]=Number(raw);
+  }
+  catSummary(m);
+}
+function buildCatView(){
+  const data=courseModules[currentCategory],mode=moduleModes[currentCategory];
+  const fieldList=[...data.fields,...(data.options?.[mode]??[])];
+  catNode("title").textContent=data.name;
+  catNode("intro").textContent=data.intro;
+  catNode("source").textContent=data.source;
+  catNode("modes").innerHTML=Object.entries(data.modes).map(([k,label])=>`<button type="button" data-variant="${k}" aria-pressed="${mode===k}">${label}</button>`).join("");
+  catNode("fields").replaceChildren();
+  for(const [key,label,value] of fieldList){
+    const row=document.createElement("label"),span=document.createElement("span"),input=document.createElement("input");
+    row.textContent=label;
+    span.className="input";
+    input.name=key;
+    input.type="text";
+    input.inputMode="decimal";
+    input.dataset.measure="";
+    input.value=moduleValues[currentCategory][key]??String(value);
+    span.append(input,"cm");
+    row.append(span);
+    catNode("fields").append(row);
+    wireCatGuide(row,key);
+  }
+  readCatFields();
+}
+function setAtelierRoute(){
+  const section=location.hash.slice(1);
+  const other=Object.hasOwn(courseModules,section);
+  document.getElementById("home-view").hidden=section==="manches"||other;
+  document.getElementById("sleeve-view").hidden=section!=="manches";
+  catNode("view").hidden=!other;
+  currentCategory=other?section:"";
+  catPattern=null;
+  pickedGuide="";
+  temporaryGuide="";
+  if(other){
+    moduleValues[section]??={};
+    moduleModes[section]??=Object.keys(courseModules[section].modes)[0];
+    buildCatView();
+  }
+}
+catNode("form").addEventListener("submit",event=>{
+  event.preventDefault();
+  readCatFields();
+  catNode("preview").scrollIntoView({block:"start"});
+});
+catNode("form").addEventListener("input",readCatFields);
+catNode("base-check").addEventListener("change",readCatFields);
+catNode("modes").addEventListener("click",event=>{
+  const mode=event.target.closest("button[data-variant]")?.dataset.variant;
+  if(!mode)return;
+  moduleModes[currentCategory]=mode;
+  pickedGuide="";
+  temporaryGuide="";
+  buildCatView();
+  catNode("modes").querySelector(`[data-variant="${mode}"]`).focus();
+});
+catNode("reset").addEventListener("click",()=>{
+  moduleValues[currentCategory]={};
+  buildCatView();
+});
+catNode("print").addEventListener("click",()=>{preparePrint();window.print();});
+window.addEventListener("hashchange",()=>{setAtelierRoute();window.scrollTo(0,0);});
+setAtelierRoute();
+
 </script>
 </body>
 </html>
