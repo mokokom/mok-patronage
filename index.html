@@ -17,6 +17,7 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 .stats .measure-card{text-align:left;cursor:pointer;background:#edeee5;border:1px solid transparent;padding:9px;font-size:12px}.stats .measure-card[aria-pressed="true"],.stats .measure-card:focus-visible{outline:2px solid #476000;outline-offset:1px}.measure-guide{color:#505548;font-size:13px;min-height:2.8em;margin:0 0 8px}.measure-overlay{pointer-events:none;fill:none;stroke:#765700;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
 .base-comparison{display:flex;align-items:center;gap:8px;margin:4px 0 12px;width:fit-content}.base-comparison input{width:16px;height:16px;margin:0;accent-color:#486329}.base-reference{fill:#53708c;fill-opacity:.045;stroke:#526b80;stroke-opacity:.65;stroke-width:1.6;stroke-dasharray:6 4;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .atelier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:20px 0 30px}.atelier-grid a{display:flex;flex-direction:column;gap:10px;padding:20px;background:#fffefa;border:1px solid var(--line);color:var(--ink);text-decoration:none}.atelier-grid a:hover,.atelier-grid a:focus-visible{background:var(--accent)}.atelier-grid strong{font-size:21px}.atelier-grid span,.atelier-back{font-size:14px}.atelier-back{display:inline-block;margin-top:18px;color:inherit}.atelier-back+h1{margin-top:14px}.cat-actions{margin-top:18px}.ease-table{width:100%;border-collapse:collapse;font-size:clamp(11px,2.1vw,15px)}.ease-table th,.ease-table td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}.ease-table thead{background:#edeee5}.ease-table td{white-space:nowrap}
+.bodice-family{flex:1 1 100%;border:1px solid var(--line);background:#fffefa}.bodice-family summary{cursor:pointer;padding:9px 12px;font-size:14px;font-weight:bold}.bodice-family .mode{padding:0 10px 10px;margin:0}.bodice-family button{font-size:13px}
 </style>
 </head>
 <body>
@@ -700,12 +701,12 @@ const courseModules={
     options:{charlotte:[["flare","évasement au côté",1.5],["raise","arrondi du bas au côté",1]],
       narrow:[["amount","retrait par bord de couture",.5]],wide:[["amount","évasement par bord de couture",1.5]],mermaid:[["amount","évasement depuis le genou",1.5],["extension","allongement",14]]},
     source:"Jupe de base, p. 4–11 · Charlotte et jupes à panneaux, p. 23–38. Les valeurs d’évasement et d’allongement sont des réglages en taille réelle."},
-  corsage:{name:"patronage de corsage",intro:"Trace le demi-dos et le demi-devant du corsage de base, puis déplace la pince d’épaule.",fields:[
+  corsage:{name:"patronage de corsage",intro:"Choisis une transformation du corsage de base ou une finition.",fields:[
     ["bust","tour de poitrine",92],["waist","tour de taille",70],["hips","tour de bassin",96],["high","hauteur des hanches",9],["low","hauteur du bassin",20],
     ["bustHeight","hauteur de poitrine",26.5],["bustGap","écart de poitrine",20],["back","longueur taille dos",42],["front","longueur taille devant",46],
     ["backWidth","carrure dos",36],["frontWidth","carrure devant",34.5],["neck","tour d’encolure",38],["shoulder","longueur d’épaule",14]],
-    modes:{base:"corsage de base",armhole:"pince d’emmanchure",side:"pince côté",waist:"pince de taille"},
-    source:"Corsage de base, p. 5–11 · déplacements de pince, p. 18–20. Les courbes au pistolet sont lissées numériquement. Vérifie les raccords, la pince fermée et l’aisance sur toile."},
+    modes:{base:"corsage de base",armhole:"pince d’emmanchure",side:"pince côté",waist:"pince de taille",strap:"découpe bretelle",princess:"découpe princesse",yoke:"empiècement froncé",middle:"découpe milieu devant",square:"encolure carrée",point:"encolure en pointe",round:"encolure ronde",boat:"encolure bateau",single:"croisure simple",double:"croisure double",selfFacing:"parementure à même",separateFacing:"parementure rapportée",neckFacing:"enforme d’encolure",armFacing:"enforme d’emmanchure",joinedFacing:"enforme réunie"},
+    source:"Corsage de base, p. 5–11 · pinces, découpes, encolures et finitions, p. 18–31. Les courbes au pistolet sont lissées numériquement. Vérifie les raccords, la pince fermée et l’aisance sur toile."},
   principes:{name:"grands principes",intro:"Calcule les mesures avec aisance et compare ligne de couture, ligne de coupe et pièce entière.",fields:[],
     modes:{ease:"aisance du corsage",allowance:"valeurs de couture",mirror:"symétrie au pli"},
     options:{ease:[["bust","tour de poitrine",89],["waist","tour de taille",75],["hips","tour de bassin",96],["neck","tour de cou",35],["front","carrure devant",34],["back","carrure dos",34]],
@@ -793,6 +794,42 @@ function drawSkirt(m,mode){
     "Le tableau du cours donne une répartition pour la T.36. Pour d’autres mesures, l’outil conserve ces proportions. Contrôle le galbe de taille pinces fermées et les longueurs des coutures avant la coupe."+
     (mode==="narrow"?" Le cours prévoit une fente milieu dos. Son tracé se fait selon la hauteur voulue.":""));
 }
+const bodiceFamilies={
+  "base":["base"],
+  "pinces":["armhole","side","waist"],
+  "découpes":["strap","princess","yoke","middle"],
+  "encolures":["square","point","round","boat"],
+  "croisures":["single","double"],
+  "parementures et enformes":["selfFacing","separateFacing","neckFacing","armFacing","joinedFacing"]
+};
+const bodiceOptions={
+  square:[["neckWidth","élargissement à l’épaule",2],["neckDepth","abaissement au milieu devant",3]],
+  point:[["neckWidth","élargissement à l’épaule",0],["neckDepth","abaissement au milieu devant",17]],
+  round:[["shoulderLeft","épaule restante",8],["neckDepth","abaissement au milieu devant",6],["neckIntake","retrait au milieu devant",.5]],
+  boat:[["shoulderLeft","épaule restante",2],["neckIntake","retrait au milieu devant",.3]],
+  single:[["button","diamètre du bouton",2]],
+  double:[["button","diamètre du bouton",2],["cross","milieu devant au bord",6]],
+  selfFacing:[["button","diamètre du bouton",2],["facing","largeur de la parementure",4]],
+  separateFacing:[["button","diamètre du bouton",2],["facing","largeur de la parementure",4]],
+  neckFacing:[["facing","largeur de l’enforme",4]],
+  armFacing:[["facing","largeur de l’enforme",4]],
+  joinedFacing:[["facing","profondeur de l’enforme",5]]
+};
+function sampleCurve(p,a,b,q){
+  return Array.from({length:49},(_,i)=>{
+    const t=i/48;
+    return mix(mix(mix(p,a,t),mix(a,b,t),t),mix(mix(a,b,t),mix(b,q,t),t),t);
+  });
+}
+const curveNotch=(pts,fraction=.5)=>markAt(pts,lengthOf(pts)*fraction);
+function parallelFacing(points,width){
+  return points.map(([x,y],i)=>{
+    const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)];
+    const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);
+    return l>0?[x-width*dy/l,y+width*dx/l]:[x,y];
+  });
+}
+
 function drawBodice(m,mode){
   if(m.high>=m.low||m.front<=m.bustHeight)throw Error("Vérifie les hauteurs de hanche, de bassin et de poitrine.");
   const y0=Math.max(2,m.front-m.back+2),B=y0+m.back-m.front,W=y0+m.back,H=W+m.low;
@@ -804,14 +841,18 @@ function drawBodice(m,mode){
   if(Y<0||Y>3)throw Error("La répartition simple du cours ne convient pas à ces mesures. Contrôle la taille et la nécessité d’une seconde pince.");
   const dart=Y>2?1.5:Y,side=(X-4*dart)/2;
   const nBack=[neck,y0-2],sBack=[neck+(m.shoulder+.5)*8/Math.hypot(8,3.5),y0-2+(m.shoulder+.5)*3.5/Math.hypot(8,3.5)];
-  const neckBack=smooth([[0,y0],[neck-1.5/Math.SQRT2,y0-1.5/Math.SQRT2],nBack],0);
+  const neckBack=sampleCurve([0,y0],[neck*.5,y0],[neck*.91,y0-.45],nBack);
   const armBack=smooth([sBack,[m.backWidth/2+1,shoulderLine],[backChest,chest]],2);
-  const neckPoint=[neck,B],leg1=[neck+3.5,B],leg2=[neck+3.5+m.bust/20+1,B];
+  const neckPoint=[neck,B],draftLeg=[neck+3.5+m.bust/20+1,B];
   const bust=[m.bustGap/2,B+m.bustHeight];
-  const turn=angle(bust,leg1)-angle(bust,leg2),close=flip(turn,bust),open=flip(-turn,bust);
-  const shoulderGuide=close([leg2[0]+4.5,B+5.5]);
-  const sFront=open(mix(neckPoint,shoulderGuide,m.shoulder/distance(neckPoint,shoulderGuide)));
-  const frontNeck=smooth([[0,B+neck+1.5],[neck-2.5/Math.SQRT2,B+neck+1.5-2.5/Math.SQRT2],neckPoint],0);
+  const turn=angle(bust,[neck+3.5,B])-angle(bust,draftLeg),close=flip(turn,bust),open=flip(-turn,bust);
+  const shoulderGuide=close([draftLeg[0]+4.5,B+5.5]);
+  const closedShoulder=mix(neckPoint,shoulderGuide,m.shoulder/distance(neckPoint,shoulderGuide));
+  const leg1=mix(neckPoint,closedShoulder,3.5/m.shoulder),leg2=open(leg1);
+  const sFront=open(closedShoulder);
+  const neckCenter=[0,B+neck+1.5];
+  // Sample a single curve with a horizontal tangent at the center fold.
+  const frontNeck=sampleCurve(neckCenter,[neck*.60,neckCenter[1]],[neck,B+(neck+1.5)*.50],neckPoint);
   const armFront=smooth([sFront,[m.frontWidth/2+1,shoulderLine],[frontChest,chest]],2);
   const backSide=smooth([[backChest,chest],[backAtWaist-side,W],[backHip,H]]);
   const frontSide=smooth([[frontChest,chest],[frontAtWaist-side,W],[frontHip,H]]);
@@ -822,26 +863,140 @@ function drawBodice(m,mode){
   const backPiece={label:"demi-dos",points:[...neckBack,...armBack,...backSide.slice(1),[0,H]],details:lines(backAtWaist-side)+dartPath(backDartX,W-12,W+12),
     guides:{back:[[[0,y0],[0,W]]],backWidth:[[[0,shoulderLine],[m.backWidth/2+1,shoulderLine]]],neck:[neckBack],shoulder:[[nBack,sBack]],waist:[[[0,W],[backAtWaist-side,W]]],hips:[[[0,H],[backHip,H]]],high:[[[0,W],[0,W+m.high]]],low:[[[0,W],[0,H]]],bust:[[[0,chest],[backChest,chest]]]}};
   const sidePath=[...armFront,...frontSide.slice(1)];
-  let frontOutline,frontDetails;
+  const waistTip=[frontDartX,W+Math.min(18,m.low-1)];
+  const waistInner=[frontDartX-dart,W],waistOuter=[frontDartX+dart,W];
+  const closedSide=sidePath.map(close);
+  const sideDartIndex=armFront.length-1+16;
+  const sideCut=sidePath[sideDartIndex],sideHinge=close(sideCut);
+  const sideMid=mix(sideCut,sideHinge,.5);
+  const sideTip=mix(bust,sideMid,Math.min(1,3/distance(bust,sideMid)));
+  const sideCrown=mix(sideTip,sideMid,1+.35/Math.max(.01,distance(sideTip,sideMid)));
+  const sideDartEdge=smooth([sideHinge,sideCrown,sideCut]);
+  const fittedSide=[...closedSide.slice(0,sideDartIndex+1),...sideDartEdge.slice(1),...sidePath.slice(sideDartIndex+1),[0,H]];
+  const fittedDart=catStroke([sideHinge,sideTip,sideCut]);
+  const closedFront=[...frontNeck,...closedSide,[0,H]];
+  const fittedFront=[...frontNeck,...fittedSide];
+  const frontGuides={front:[[[0,B],[0,W]]],frontWidth:[[[0,shoulderLine],[m.frontWidth/2+1,shoulderLine]]],neck:[frontNeck],bustHeight:[[[0,B],[0,bust[1]]]],bustGap:[[[0,bust[1]],[bust[0],bust[1]]]],waist:[[[0,W],[frontAtWaist-side,W]]],hips:[[[0,H],[frontHip,H]]],bust:[[[0,chest],[frontChest,chest]]],shoulder:[[neckPoint,closedShoulder]]};
+  const bodyDetails=lines(frontAtWaist-side)+dartPath(frontDartX,bust[1],waistTip[1]);
+  const piece=(label,points,details="",guides={})=>({label,points,details,guides});
+  let pieces=[backPiece],extraNote="";
+  const darts=["armhole","side","waist"];
   if(mode==="base"){
-    frontOutline=[...frontNeck,leg1,bust,leg2,...sidePath,[0,H]];
-    frontDetails=dartPath(frontDartX,bust[1],W+18);
+    pieces.push(piece("demi-devant",[...frontNeck,leg1,bust,leg2,...sidePath,[0,H]],bodyDetails,frontGuides));
+  }else if(darts.includes(mode)){
+    const which=mode==="armhole"?32:armFront.length-1+16;
+    if(mode==="waist"){
+      const tip=mix(bust,waistOuter,Math.min(.2,1/distance(bust,waistOuter)));
+      pieces.push(piece("demi-devant",[...frontNeck,...closedSide,close([frontDartX,H]),close(waistTip),close(waistOuter),tip,waistInner,waistTip,[frontDartX,H],[0,H]],lines(frontAtWaist-side),frontGuides));
+    }else{
+      const cut=sidePath[which],hinge=close(cut);
+      const tip=mode==="side"?mix(bust,mix(cut,hinge,.5),Math.min(1,3/distance(bust,cut))):bust;
+      const cap=mix(cut,hinge,.5);
+      const direction=[cap[0]-tip[0],cap[1]-tip[1]];
+      const len=Math.hypot(...direction)||1;
+      const crown=[cap[0]+direction[0]*.35/len,cap[1]+direction[1]*.35/len];
+      const edge=smooth([hinge,crown,cut]);
+      pieces.push(piece("demi-devant",[...frontNeck,...closedSide.slice(0,which+1),...edge.slice(1),...sidePath.slice(which+1),[0,H]],
+        bodyDetails+catStroke([hinge,tip,cut]),frontGuides));
+      extraNote=" Contrôle le chapeau et le raccord du bord extérieur pince fermée.";
+    }
+  }else if(["strap","princess","middle","yoke"].includes(mode)){
+    if(mode==="strap"||mode==="princess"){
+      const princess=mode==="princess",cut=sidePath[32];
+      const centerTop=princess?close(cut):leg1,sideTop=princess?cut:leg2;
+      const seam=(top,waist)=>smooth([top,mix(top,bust,.52),bust,waist,waistTip,[frontDartX,H]]);
+      const centerSeam=seam(centerTop,waistInner),sideSeam=seam(sideTop,waistOuter);
+      const centerOutline=[...frontNeck,...(princess?closedSide.slice(0,32):[]),...centerSeam,[0,H]];
+      const sideOutline=[...sidePath.slice(princess?32:0),[frontDartX,H],...sideSeam.slice().reverse()];
+      pieces.push(piece("devant milieu",centerOutline,curveNotch(centerSeam,.56),frontGuides),piece("devant côté",sideOutline,curveNotch(sideSeam,.56)));
+      extraNote=` Longueurs de découpe avant contrôle du montage : milieu ${format(lengthOf(centerSeam))}, côté ${format(lengthOf(sideSeam))}.`;
+    }else if(mode==="yoke"){
+      const mid=[0,shoulderLine],arm=sidePath[32],closedArm=close(arm);
+      const l=mix(leg1,bust,(shoulderLine-leg1[1])/(bust[1]-leg1[1]));
+      const r=mix(leg2,bust,(shoulderLine-leg2[1])/(bust[1]-leg2[1]));
+      const upperEdge=smooth([closedArm,mix(closedArm,mid,.5),mid]);
+      const lowerEdge=smooth([mid,l,mix(l,r,.5),r,arm]);
+      pieces.push(piece("empiècement devant",[...frontNeck,...closedSide.slice(0,33),...upperEdge.slice(1)],curveNotch(upperEdge,.65)),
+        piece("devant bas · fronces",[...lowerEdge,...sidePath.slice(33),[0,H]],curveNotch(lowerEdge,.35)+dartPath(frontDartX,bust[1],waistTip[1])));
+      extraNote=` Bord de la pièce basse ${format(lengthOf(lowerEdge))}. Bord de l’empiècement ${format(lengthOf(upperEdge))}. Compare les crans et répartis les fronces entre eux.`;
+    }else{
+      const centerCut=[0,bust[1]-Math.min(6,(bust[1]-frontNeck[0][1])/2)];
+      const inner=smooth([centerCut,bust,waistInner,waistTip,[frontDartX,H]]);
+      const outer=smooth([centerCut,bust,close(waistOuter),close(waistTip),close([frontDartX,H])]);
+      pieces.push(piece("devant milieu",[...inner,[0,H]],curveNotch(inner,.42)),
+        piece("devant côté",[...closedFront.slice(0,-1),...outer.slice().reverse()],curveNotch(outer,.42),frontGuides));
+      extraNote=" Vérifie les longueurs de la découpe et le placement des crans avant de décalquer.";
+    }
+  }else if(["square","point","round","boat"].includes(mode)){
+    const along=m.shoulder-(m.shoulderLeft??m.shoulder-(m.neckWidth??0));
+    const start=mix(neckPoint,closedShoulder,along/m.shoulder);
+    const intake=m.neckIntake??0;
+    const lower=mode==="boat"?frontNeck[0][1]+.3:frontNeck[0][1]+m.neckDepth;
+    if(along<0||along>=m.shoulder-1||lower>=bust[1]||intake>=start[0])throw Error("Garde au moins 1 cm d’épaule et une encolure au-dessus de la pointe de sein.");
+    const center=[intake,lower];
+    let neckline;
+    if(mode==="point")neckline=[center,start];
+    if(mode==="square")neckline=[center,[start[0],lower],start];
+    if(mode==="round"||mode==="boat")neckline=sampleCurve(center,[mix(center,start,.57)[0],lower],[start[0],mix(start,center,mode==="boat"?.28:.6)[1]],start);
+    const backStart=mix(nBack,sBack,along/(m.shoulder+.5));
+    const backY=y0+(mode==="boat"?.3:0);
+    let backNeck=neckBack;
+    if(along>0){
+      backNeck=mode==="square"?[[0,backY],[backStart[0],backY],backStart]:
+        sampleCurve([0,backY],[backStart[0]*.5,backY],[backStart[0]*.87,backStart[1]],backStart);
+    }
+    pieces[0]=piece("demi-dos",[...backNeck,...armBack,...backSide.slice(1),[0,H]],backPiece.details,{...backPiece.guides,neck:[backNeck]});
+    const neckOutline=[...neckline,...fittedSide];
+    pieces.push(piece("demi-devant",[...neckOutline.slice(0,-1),[intake,H]],bodyDetails+fittedDart,{...frontGuides,neck:[neckline]}));
+    extraNote=" La pince d’épaule est reportée au côté.";
+  }else if(["single","double","selfFacing","separateFacing"].includes(mode)){
+    const cross=mode==="double"?m.cross:m.button;
+    const facing=m.facing??0;
+    if(m.button<=0||cross<m.button/2||facing>12||(mode.includes("Facing")&&facing<=0))throw Error("Vérifie le diamètre, la croisure et la largeur de parementure.");
+    const edge=frontNeck[0][1];
+    const extended=[[-cross,edge],...fittedFront,[-cross,H]];
+    const center=catStroke([[0,edge],[0,H]],cutLine);
+    const buttons=Array.from({length:3},(_,i)=>edge+(H-edge)*(.22+i*.24)).map(y=>[...(mode==="double"?[-cross+m.button/2,cross-m.button/2]:[0])].map(x=>`<circle cx="${x}" cy="${y}" r="${m.button/2}" fill="none"/>`).join("")).join("");
+    if(mode==="selfFacing"){
+      const target=facing-cross;
+      const idx=frontNeck.findIndex(p=>p[0]>=target);
+      if(idx<0)throw Error("La parementure dépasse le départ de l’épaule.");
+      const end=idx===0?[target,edge]:mix(frontNeck[idx-1],frontNeck[idx],(target-frontNeck[idx-1][0])/(frontNeck[idx][0]-frontNeck[idx-1][0]));
+      const mirror=[...frontNeck.slice(0,idx),end].map(([x,y])=>[-2*cross-x,y]).reverse();
+      pieces.push(piece("devant · parementure à même",[[-cross-facing,H],...mirror,...extended],bodyDetails+fittedDart+center+buttons+catStroke([[-cross,edge],[-cross,H]],cutLine),frontGuides));
+    }else{
+      pieces.push(piece("devant avec croisure",extended,bodyDetails+fittedDart+center+buttons,frontGuides));
+      if(mode==="separateFacing"){
+        const target=facing-cross;
+        const idx=frontNeck.findIndex(p=>p[0]>=target);
+        if(idx<0)throw Error("La parementure dépasse le départ de l’épaule.");
+        const end=idx===0?[target,edge]:mix(frontNeck[idx-1],frontNeck[idx],(target-frontNeck[idx-1][0])/(frontNeck[idx][0]-frontNeck[idx-1][0]));
+        pieces.push(piece("parementure rapportée",[[-cross,edge],...frontNeck.slice(0,idx),end,[target,H],[-cross,H]],center));
+      }
+    }
+    extraNote=` Croisure ${format(cross)}. La pince d’épaule est reportée au côté.`;
   }else{
-    const which=mode==="armhole"?32:mode==="side"?armFront.length-1+16:sidePath.length-1;
-    const stationary=sidePath.slice(which);
-    const pivotEnd=mode==="waist"?[frontDartX+dart,W+18]:sidePath[which];
-    const newTip=mode==="side"?mix(bust,pivotEnd,Math.min(1,3/distance(bust,pivotEnd))):bust;
-    const turned=sidePath.slice(0,which+1).map(close);
-    if(mode==="waist")turned.push(close(pivotEnd));
-    frontOutline=[...frontNeck,leg1,close(leg2),...turned,newTip,pivotEnd,...(mode==="waist"?[[frontDartX-dart,W],[frontDartX-dart,H]]:stationary.slice(1)),[0,H]];
-    frontDetails=mode==="waist"?"":dartPath(frontDartX,bust[1],W+18);
+    if(m.facing<=0||m.facing>8)throw Error("Indique une largeur d’enforme entre 0 et 8 cm.");
+    function bands(name,neckline,arm){
+      if(mode==="joinedFacing"){
+        const boundary=[...neckline,...arm];
+        const inner=smooth([[arm.at(-1)[0],arm.at(-1)[1]+m.facing],[(arm.at(-1)[0])/2,Math.max(neckline[0][1]+m.facing,arm.at(-1)[1])],[0,neckline[0][1]+m.facing]]);
+        return [piece("enforme réunie "+name,[...boundary,...inner])];
+      }
+      const curve=mode==="neckFacing"?neckline:arm;
+      const parallel=parallelFacing(curve,m.facing);
+      if(mode==="neckFacing")parallel[0][0]=0;
+      return [piece((mode==="neckFacing"?"enforme d’encolure ":"enforme d’emmanchure ")+name,[...curve,...parallel.reverse()])];
+    }
+    pieces.push(piece("demi-devant",fittedFront,bodyDetails+fittedDart,frontGuides),...bands("dos",neckBack,armBack),...bands("devant",frontNeck,armFront.map(close)));
+    extraNote=" Vérifie la largeur des enformes et les jonctions d’épaule sur le tracé pince fermée.";
   }
-  const frontPiece={label:"demi-devant",points:frontOutline,details:lines(frontAtWaist-side)+frontDetails,
-    guides:{front:[[[0,B],[0,W]]],frontWidth:[[[0,shoulderLine],[m.frontWidth/2+1,shoulderLine]]],neck:[frontNeck],bustHeight:[[[0,B],[0,bust[1]]]],bustGap:[[[0,bust[1]],[bust[0],bust[1]]]],waist:[[[0,W],[frontAtWaist-side,W]]],hips:[[[0,H],[frontHip,H]]],bust:[[[0,chest],[frontChest,chest]]]}};
-  return catLayout(courseModules.corsage.modes[mode],[backPiece,frontPiece],{
+  const pattern=catLayout(courseModules.corsage.modes[mode],pieces,{
     depth:catMeasure("niveau d’emmanchure dos",chest-y0),waist:catMeasure("demi-taille avec aisance",m.waist/2+1),X:catMeasure("valeur à répartir · X",X),Y:catMeasure("répartition initiale · Y",Y)
-  },"Les côtés sont interpolés entre la poitrine et le bassin. Les valeurs de taille obtenues peuvent différer des exemples arrondis du PDF. Pour Y supérieur à 2 cm, les pinces de taille passent à 3 cm au total et le reste est reporté aux côtés. Le chapeau des pinces se vérifie plié.");
+  },"Les courbes au pistolet sont lissées numériquement. Contrôle sur papier les raccords et la fermeture des pinces."+extraNote);
+  return pattern;
 }
+
 function drawPrinciples(m,mode){
   if(mode==="ease"){
     const ease={bust:4,waist:2,hips:4,neck:0,front:1,back:1};
@@ -960,11 +1115,17 @@ function readCatFields(){
 }
 function buildCatView(){
   const data=courseModules[currentCategory],mode=moduleModes[currentCategory];
-  const fieldList=[...data.fields,...(data.options?.[mode]??[])];
+  const fieldList=[...data.fields,...((currentCategory==="corsage"?bodiceOptions:data.options)?.[mode]??[])];
   catNode("title").textContent=data.name;
   catNode("intro").textContent=data.intro;
   catNode("source").textContent=data.source;
-  catNode("modes").innerHTML=Object.entries(data.modes).map(([k,label])=>`<button type="button" data-variant="${k}" aria-pressed="${mode===k}">${label}</button>`).join("");
+  const variantButton=k=>`<button type="button" data-variant="${k}" aria-pressed="${mode===k}">${data.modes[k]}</button>`;
+  if(currentCategory==="corsage"){
+    catNode("modes").innerHTML=Object.entries(bodiceFamilies).map(([family,keys])=>
+      `<details class="bodice-family" ${keys.includes(mode)?"open":""}><summary>${family}</summary><div class="mode">${keys.map(variantButton).join("")}</div></details>`).join("");
+  }else{
+    catNode("modes").innerHTML=Object.keys(data.modes).map(variantButton).join("");
+  }
   catNode("fields").replaceChildren();
   for(const [key,label,value] of fieldList){
     const row=document.createElement("label"),span=document.createElement("span"),input=document.createElement("input");
