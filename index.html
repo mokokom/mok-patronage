@@ -34,6 +34,41 @@ button.primary,.mode button[aria-pressed="true"]{font-weight:600}
 .mode button{padding-inline:12px}
 .drawing svg{font-family:Archivo,Arial,sans-serif}
 @media(max-width:480px){input:not([type="checkbox"]){font-size:16px}}
+/* palette de l’essai, à l’écran */
+@media screen {
+  :root {
+    background: #fff;
+    --line: #ccc;
+    --ink: #111;
+    --accent: #d9f477;
+    --accent-hover: #bddd52;
+  }
+  .panel, .bodice-family, .atelier-grid a, .input, button { background: #fff; }
+  .atelier-grid .atelier-disabled { background: #f0f0f0; color: #555; }
+  .atelier-grid a:hover, .atelier-grid a:focus-visible { background: #eee; }
+  button.primary, .mode button[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
+  button.print-action { background: var(--ink); color: #fff; }
+  .drawing, .stats div, .stats .measure-card, .ease-table thead { background: #f4f4f4; }
+  .drawing { background: #f6f7ee; }
+  .tag, .intro, .hint, .note, small, .input, .measure-guide, #result-status { color: #444; }
+  .atelier-grid a:focus-visible, .atelier-back:focus-visible, button:focus-visible,
+  input:focus-visible, .stats .measure-card[aria-pressed="true"],
+  .stats .measure-card:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  .base-comparison input { accent-color: #111; }
+}
+
+@media screen and (hover: hover) {
+  button:enabled:hover, .stats .measure-card:enabled:hover { background: #e5e5e5; }
+  button.print-action:enabled:hover { background: #333; }
+  button.primary:enabled:hover, .mode button[aria-pressed="true"]:enabled:hover { background: var(--accent-hover); }
+  .atelier-back:hover { color: #444; }
+}
+
+@media screen {
+  :root { color-scheme: light; }
+  body, .screen, main { background: #fff; color: #111; }
+  .intro, .atelier-back, .hint, .note, small, .measure-guide, #result-status { color: #111; }
+}
 </style>
 </head>
 <body>
@@ -60,7 +95,7 @@ button.primary,.mode button[aria-pressed="true"]{font-weight:600}
 <div class="form-actions cat-actions"><button type="submit" class="primary">voir le tracé</button><button type="button" id="cat-reset">rétablir l’exemple</button></div>
 </form>
 <section class="panel">
-<div class="toolbar"><h2>tracé et calculs</h2><button class="primary" id="cat-print" type="button">imprimer / PDF A4</button></div>
+<div class="toolbar"><h2>tracé et calculs</h2><button class="print-action" id="cat-print" type="button">imprimer / PDF A4</button></div>
 <div class="mode" id="cat-modes" role="group" aria-label="choix de la transformation"></div>
 <div class="stats" id="cat-stats"></div>
 <label class="base-comparison" id="cat-compare" hidden><input id="cat-base-check" type="checkbox"> afficher le patron de base en transparence</label>
@@ -87,7 +122,7 @@ button.primary,.mode button[aria-pressed="true"]{font-weight:600}
 <p id="submit-status" class="note" role="status"></p>
 </form>
 <section class="panel" aria-labelledby="pattern-title">
-<div class="toolbar"><h2 id="pattern-title" tabindex="-1">tracé du patron</h2><button class="primary" id="print" type="button" disabled>imprimer / PDF A4</button></div>
+<div class="toolbar"><h2 id="pattern-title" tabindex="-1">tracé du patron</h2><button class="print-action" id="print" type="button" disabled>imprimer / PDF A4</button></div>
 <div class="mode" role="group" aria-label="choix du patron">
 <button type="button" id="mode-base" aria-pressed="true" disabled>manche de base</button>
 <button type="button" id="mode-entravee" aria-pressed="false" disabled>manche entravée</button>
