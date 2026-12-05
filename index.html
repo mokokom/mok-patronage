@@ -871,7 +871,7 @@ function drawBodice(m,mode){
   const sideMid=mix(sideCut,sideHinge,.5);
   const sideTip=mix(bust,sideMid,Math.min(1,3/distance(bust,sideMid)));
   const sideCrown=mix(sideTip,sideMid,1+.35/Math.max(.01,distance(sideTip,sideMid)));
-  const sideDartEdge=smooth([sideHinge,sideCrown,sideCut]);
+  const sideDartEdge=[sideHinge,sideCrown,sideCut];
   const fittedSide=[...closedSide.slice(0,sideDartIndex+1),...sideDartEdge.slice(1),...sidePath.slice(sideDartIndex+1),[0,H]];
   const fittedDart=catStroke([sideHinge,sideTip,sideCut]);
   const closedFront=[...frontNeck,...closedSide,[0,H]];
@@ -886,8 +886,16 @@ function drawBodice(m,mode){
   }else if(darts.includes(mode)){
     const which=mode==="armhole"?32:armFront.length-1+16;
     if(mode==="waist"){
-      const tip=mix(bust,waistOuter,Math.min(.2,1/distance(bust,waistOuter)));
-      pieces.push(piece("demi-devant",[...frontNeck,...closedSide,close([frontDartX,H]),close(waistTip),close(waistOuter),tip,waistInner,waistTip,[frontDartX,H],[0,H]],lines(frontAtWaist-side),frontGuides));
+      // Continue each waist leg from the bust tip to the lower edge, then open the slit.
+      if(W-bust[1]<=.5)throw Error("La pointe de sein doit rester au-dessus de la ligne de taille.");
+      const waistRun=(H-bust[1])/(W-bust[1]);
+      const innerEnd=mix(bust,waistInner,waistRun);
+      const outerEnd=close(mix(bust,waistOuter,waistRun));
+      const midpoint=mix(outerEnd,innerEnd,.5);
+      const crown=mix(bust,midpoint,1+.35/Math.max(.01,distance(bust,midpoint)));
+      const outline=[...frontNeck,...closedSide,outerEnd,crown,innerEnd,[0,H]];
+      pieces.push(piece("demi-devant",outline,lines(frontAtWaist-side)+catStroke([outerEnd,bust,innerEnd]),frontGuides));
+      extraNote=" La pince de taille s’ouvre du bas jusqu’à la pointe de sein. Les deux jambes délimitent la partie à fermer.";
     }else{
       const cut=sidePath[which],hinge=close(cut);
       const tip=mode==="side"?mix(bust,mix(cut,hinge,.5),Math.min(1,3/distance(bust,cut))):bust;
@@ -895,7 +903,7 @@ function drawBodice(m,mode){
       const direction=[cap[0]-tip[0],cap[1]-tip[1]];
       const len=Math.hypot(...direction)||1;
       const crown=[cap[0]+direction[0]*.35/len,cap[1]+direction[1]*.35/len];
-      const edge=smooth([hinge,crown,cut]);
+      const edge=[hinge,crown,cut];
       pieces.push(piece("demi-devant",[...frontNeck,...closedSide.slice(0,which+1),...edge.slice(1),...sidePath.slice(which+1),[0,H]],
         bodyDetails+catStroke([hinge,tip,cut]),frontGuides));
       extraNote=" Contrôle le chapeau et le raccord du bord extérieur pince fermée.";
