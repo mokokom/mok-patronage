@@ -186,6 +186,9 @@ function measureGuides(base,m,hemPoints,length=m.length){
   return {
     wrist:hemPoints ? [hemPoints] : [],
     cap:[capPoints],
+    back:[sliceArc(capPoints,0,m.back)],
+    front:[sliceArc(capPoints,cap-m.front,cap)],
+    elbow:base.backElbow && base.frontElbow ? [[base.backElbow,base.frontElbow]] : [],
     ease:ease>0 ? [sliceArc(capPoints,m.back,cap-m.front)] : [],
     biceps:[[D,G]],
     height:[[[D[0]*.42,0],[D[0]*.42,height]],[[D[0]*.42,0],[0,0]]],
@@ -252,7 +255,7 @@ function renderEntravee(base,m){
     ${label(0,m.elbow-2.4,"droit-fil",.55)}
     ${label(0,hem+.9,format(wrist))}
   </g>`;
-  return {geometry,left,right,hem,wrist,cap,biceps,ease,height,guides:measureGuides(base,m,hemPoints),name:"manche entravée"};
+  return {geometry,left,right,hem,wrist,cap,biceps,ease,height,guides:measureGuides({...base,backElbow:pivot,frontElbow},m,hemPoints),name:"manche entravée"};
 }
 function variantGeometry(outline,details){
   return `<g fill="none" stroke="#24271f" stroke-width=".045" font-family="Arial,sans-serif">
@@ -322,6 +325,9 @@ function renderTulip(base,m){
   const move=points=>points.map(([x,y])=>[x+shift,y]);
   const guides=measureGuides(base,m,null,length);
   guides.cap=[backCap,move(frontCap)];
+  guides.back=[sliceArc(backCap,0,m.back)];
+  guides.front=[move(sliceArc(frontCap,Math.max(0,cap-m.front-start),cap-start))];
+  guides.overlap=[sliceArc(backCap,start,end),move(sliceArc(frontCap,0,end-start))];
   guides.ease=guides.ease.flatMap(()=>[sliceArc(backCap,m.back,Math.min(end,cap-m.front)),move(sliceArc(frontCap,Math.max(0,m.back-start),cap-m.front-start))]);
   guides.biceps=[[D,[0,height]],move([[0,height],G])];
   return {...base,guides,geometry,left:D[0]-.5,right:shift+G[0]+.5,hem:length,
@@ -377,7 +383,11 @@ function renderGigot(base,m){
     label(0,lowerTop-1,`Y · ${format(Y)}`,.65)+label(0,lowerBottom+1.5,`X · ${format(X)}`,.65)+
     label(0,(lowerTop+lowerBottom)/2,"bas ajusté",.66));
   const guides=measureGuides({...base,D:outerBack,G:outerFront,capPoints:newCap,cap,ease,height:height+lift},m,bottom,upperY);
-  guides.wrist=[bottom.map(([x,y])=>[x+shift,y])];
+  const onLower=points=>points.map(([x,y])=>[x+shift,y]);
+  guides.wrist=[onLower(bottom)];
+  guides.forearm=[onLower(top)];
+  guides.underlap=[-1,1].map(sign=>onLower([[sign*(Y/2-m.underlap),lowerTop+.5],[sign*(X/2-m.underlap),lowerBottom+.5]]));
+  guides.elbow=[upperBottom];
   guides.length.push([[shift,lowerTop],[shift,lowerBottom]]);
   return {...base,guides,geometry:upper+`<g transform="translate(${shift} 0)">${lower}</g>`,
     left:Math.min(...upperOutline.map(p=>p[0]))-.5,
@@ -409,10 +419,47 @@ const measureDescriptions={
   height:"Hauteur de tête · distance verticale entre le sommet et la ligne de biceps.",
   length:"Longueur · du sommet de la manche à son bas."
 };
+let hoveredInput="";
+let focusedInput="";
+const inputGuides={
+  depth:["height","Profondeur prise sur le corsage. Le trait montre la hauteur de tête calculée à partir de cette mesure."],
+  front:["front","Emmanchure devant du corsage, reportée sur la tête depuis le dessous de bras devant."],
+  back:["back","Emmanchure dos du corsage, reportée sur la tête depuis le dessous de bras dos."],
+  length:["length","Longueur de bras saisie. Le dessin montre la longueur de la variante affichée."],
+  elbow:["elbow","Position de la ligne de coude, mesurée depuis l’épaule."],
+  elbowRound:["elbow","Tour de coude du corps, comparé à la largeur de la manche au coude."],
+  wrist:["wrist","Tour de poignet du corps. Le trait indique le bord de manche correspondant."],
+  wristEase:["wrist","Aisance ajoutée au poignet pour les variantes qui l’utilisent."],
+  butterflyLength:["length","Longueur de la manche papillon."],
+  flare:["wrist","L’évasement ajoute de la largeur au bas de la manche."],
+  puffLength:["length","Longueur de la manche bouffante."],
+  gather:["wrist","Volume à froncer au bas de la manche."],
+  forearm:["forearm","Le tour d’avant-bras sert à calculer le haut de la pièce basse."],
+  underlap:["underlap","Croisure ajoutée de chaque côté de la pièce basse."],
+  tulipLength:["length","Longueur des pans de la manche tulipe."],
+  overlap:["overlap","Segments de tête à superposer sur les deux pans."]
+};
+for(const label of byId("fields").querySelectorAll("label")){
+  const input=label.querySelector("input");
+  label.addEventListener("pointerenter",event=>{
+    if(event.pointerType==="touch") return;
+    hoveredInput=input.name;
+    showMeasure();
+  });
+  label.addEventListener("pointerleave",()=>{
+    if(hoveredInput===input.name) hoveredInput="";
+    showMeasure();
+  });
+  input.addEventListener("focus",()=>{focusedInput=input.name;showMeasure();});
+  input.addEventListener("blur",()=>{focusedInput="";showMeasure();});
+}
 const measureCards=[...document.querySelectorAll(".measure-card")];
 function showMeasure(){
-  const key=transientMeasure || pinnedMeasure;
-  const paths=activePattern?.guides?.[key] ?? [];
+  const input=hoveredInput || focusedInput;
+  const inputGuide=inputGuides[input];
+  const key=transientMeasure || inputGuide?.[0] || pinnedMeasure;
+  const guideAvailable=!(inputGuide?.[0]==="elbow" && ["papillon","bouffante","tulipe"].includes(mode));
+  const paths=guideAvailable ? (activePattern?.guides?.[key] ?? []) : [];
   const overlay=byId("measure-overlay");
   if(overlay) overlay.innerHTML=paths.filter(points=>points.length>1)
     .map(points=>`<path class="measure-overlay" d="M${pathOf(points)}"/>`).join("");
@@ -421,6 +468,11 @@ function showMeasure(){
   if(key==="wrist" && mode==="tulipe") description="Les deux pans de la tulipe ont des bords distincts. Le tracé ne calcule pas un tour de bas unique.";
   if(key==="biceps" && mode==="gigot") description="Dessous de bras du haut élargi. La valeur affichée correspond à la manche de base.";
   if(key==="length" && mode==="gigot") description="Longueur de bras saisie. Les traits suivent l’axe des deux pièces. Le haut comprend le volume ajouté à la tête.";
+  if(inputGuide && !transientMeasure){
+    description=inputGuide[1];
+    if(key==="elbow" && mode==="gigot") description+=" Le surlignage montre le raccord, 3 cm sous la ligne de coude.";
+    if(!paths.some(points=>points.length>1)) description+=" Ce repère ne figure pas sur cette variante.";
+  }
   byId("measure-guide").textContent=activePattern ? (description ?? "Survole ou sélectionne une mesure pour la repérer sur le patron.") : "";
   for(const card of measureCards){
     card.disabled=!activePattern;
