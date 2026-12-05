@@ -14,6 +14,7 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 .form-actions{display:flex;flex-wrap:wrap;gap:8px}.stats{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}#result-status{margin:12px 0 0;font-size:13px;color:#435322}#pattern-title{scroll-margin-top:16px}.input:has([aria-invalid="true"]){border-color:#952920}
 [hidden]{display:none!important}.variants{margin:0 0 24px}.variant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.variant-grid article{border:1px solid var(--line);padding:12px}.variant-grid h3{font-size:16px;margin:0}.variant-grid p{font-size:13px;margin:6px 0}.mode{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.mode button[aria-pressed="true"]{background:var(--accent);font-weight:bold}
 .stats #ease-card[data-warning="true"]{background:#fbe5e2;color:#821d19;box-shadow:inset 0 0 0 1px #b64137}#ease-warning{display:block;margin-top:5px;font-size:11px;line-height:1.3;color:inherit}
+.stats .measure-card{text-align:left;cursor:pointer;background:#edeee5;border:1px solid transparent;padding:9px;font-size:12px}.stats .measure-card[aria-pressed="true"],.stats .measure-card:focus-visible{outline:2px solid #476000;outline-offset:1px}.measure-guide{color:#505548;font-size:13px;min-height:2.8em;margin:0 0 8px}.measure-overlay{pointer-events:none;fill:none;stroke:#765700;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -43,7 +44,8 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 <button type="button" id="mode-tulipe" aria-pressed="false" disabled>tulipe</button>
 </div>
 <p id="result-status" role="status"></p>
-<div class="stats"><div><strong id="wrist">—</strong><span id="wrist-label">bas de manche</span></div><div><strong id="cap">—</strong>tête de manche</div><div id="ease-card"><strong id="ease">—</strong><span id="ease-label">embu total</span><small id="ease-warning" hidden>embu requis selon le cours<br>2 cm ≤ embu ≤ 4 cm</small></div><div><strong id="biceps">—</strong>tour au biceps</div><div><strong id="length">—</strong>longueur</div><div><strong id="height">—</strong>hauteur de tête</div></div>
+<div class="stats"><button class="measure-card" type="button" data-measure="wrist" aria-pressed="false"><strong id="wrist">—</strong><span id="wrist-label">bas de manche</span></button><button class="measure-card" type="button" data-measure="cap" aria-pressed="false"><strong id="cap">—</strong>tête de manche</button><button class="measure-card" id="ease-card" type="button" data-measure="ease" aria-pressed="false"><strong id="ease">—</strong><span id="ease-label">embu total</span><small id="ease-warning" hidden>embu requis selon le cours<br>2 cm ≤ embu ≤ 4 cm</small></button><button class="measure-card" type="button" data-measure="biceps" aria-pressed="false"><strong id="biceps">—</strong>tour au biceps</button><button class="measure-card" type="button" data-measure="length" aria-pressed="false"><strong id="length">—</strong>longueur</button><button class="measure-card" type="button" data-measure="height" aria-pressed="false"><strong id="height">—</strong>hauteur de tête</button></div>
+<p class="measure-guide" id="measure-guide" aria-live="polite"></p>
 <div class="drawing" id="drawing"></div>
 <p id="error" class="error" role="alert" hidden></p>
 <p class="note" id="fit"></p>
@@ -178,6 +180,19 @@ function buildBase(m){
   const marks=ease>=0 ? markAt(capPoints,m.back)+markAt(capPoints,cap-m.front)+markAt(capPoints,m.back+ease/2) : "";
   return {D,G,K,L,opening,backElbow,frontElbow,capPoints,hemPoints,cap,ease,wrist,biceps,height,marks};
 }
+
+function measureGuides(base,m,hemPoints,length=m.length){
+  const {D,G,capPoints,cap,ease,height}=base;
+  return {
+    wrist:hemPoints ? [hemPoints] : [],
+    cap:[capPoints],
+    ease:ease>0 ? [sliceArc(capPoints,m.back,cap-m.front)] : [],
+    biceps:[[D,G]],
+    height:[[[D[0]*.42,0],[D[0]*.42,height]],[[D[0]*.42,0],[0,0]]],
+    length:[[[0,0],[0,length]]]
+  };
+}
+
 function renderBase(base,m){
   const {D,G,opening,backElbow,frontElbow,capPoints,hemPoints,height,marks,wrist}=base;
   const hem=Math.max(...hemPoints.map(p=>p[1]));
@@ -191,7 +206,7 @@ function renderBase(base,m){
     ${label(opening[0]-1,opening[1]-5,"ouverture",.55,"end")}
     ${label(0,hem+.9,format(wrist))}
   </g>`;
-  return {...base,geometry,left:D[0],right:G[0],hem,name:"manche de base"};
+  return {...base,geometry,left:D[0],right:G[0],hem,guides:measureGuides(base,m,hemPoints),name:"manche de base"};
 }
 function renderEntravee(base,m){
   const {D,G,K,L,opening,backElbow,capPoints,cap,biceps,ease,height,marks}=base;
@@ -237,7 +252,7 @@ function renderEntravee(base,m){
     ${label(0,m.elbow-2.4,"droit-fil",.55)}
     ${label(0,hem+.9,format(wrist))}
   </g>`;
-  return {geometry,left,right,hem,wrist,cap,biceps,ease,height,name:"manche entravée"};
+  return {geometry,left,right,hem,wrist,cap,biceps,ease,height,guides:measureGuides(base,m,hemPoints),name:"manche entravée"};
 }
 function variantGeometry(outline,details){
   return `<g fill="none" stroke="#24271f" stroke-width=".045" font-family="Arial,sans-serif">
@@ -264,7 +279,7 @@ function renderVolume(base,m,style){
     marks+line(0,height+1,0,length-1,dash)+label(D[0]*.55,height-.5,"dos")+label(G[0]*.55,height-.5,"devant")+
     label(0,length+.95,butterfly?"bas évasé":`froncer à ${format(cuff)}`,.56));
   return {...base,geometry,left:Math.min(...outline.map(p=>p[0])),right:Math.max(...outline.map(p=>p[0])),
-    hem:length,length,wrist:lengthOf(hemPoints),name:butterfly?"manche papillon":"manche bouffante",
+    hem:length,length,wrist:lengthOf(hemPoints),guides:measureGuides(base,m,hemPoints,length),name:butterfly?"manche papillon":"manche bouffante",
     note:butterfly?"Tête conservée. L’évasement est réparti par une courbe numérique. Pour le rendu exact du cours, compare avec la méthode par fentes et écartements.":`Tête conservée. Fronce le bas jusqu’à ${format(cuff)} pour le bracelet. Le bracelet se trace à part.`};
 }
 
@@ -304,7 +319,12 @@ function renderTulip(base,m){
     details+line(0,height+1,0,length-1,dash)+label(0,length+1,name,.64));
   const geometry=panel(backOutline,marks(backCap,0,m.back),"pan dos")+
     `<g transform="translate(${shift} 0)">${panel(frontOutline,marks(frontCap,start,cap-m.front),"pan devant")}</g>`;
-  return {...base,geometry,left:D[0]-.5,right:shift+G[0]+.5,hem:length,
+  const move=points=>points.map(([x,y])=>[x+shift,y]);
+  const guides=measureGuides(base,m,null,length);
+  guides.cap=[backCap,move(frontCap)];
+  guides.ease=guides.ease.flatMap(()=>[sliceArc(backCap,m.back,Math.min(end,cap-m.front)),move(sliceArc(frontCap,Math.max(0,m.back-start),cap-m.front-start))]);
+  guides.biceps=[[D,[0,height]],move([[0,height],G])];
+  return {...base,guides,geometry,left:D[0]-.5,right:shift+G[0]+.5,hem:length,
     length,wrist:null,name:"manche tulipe",
     note:`Deux pans à assembler. Superpose le pan devant sur le pan dos en alignant leurs repères autour du cran d’épaule. Les ${format(m.overlap)} de recouvrement se mesurent le long de la tête. Vérifie le croisé sur toile.`};
 }
@@ -356,7 +376,10 @@ function renderGigot(base,m){
     fold(-1)+fold(1)+line(0,lowerTop+1,0,lowerBottom-1,dash)+
     label(0,lowerTop-1,`Y · ${format(Y)}`,.65)+label(0,lowerBottom+1.5,`X · ${format(X)}`,.65)+
     label(0,(lowerTop+lowerBottom)/2,"bas ajusté",.66));
-  return {...base,geometry:upper+`<g transform="translate(${shift} 0)">${lower}</g>`,
+  const guides=measureGuides({...base,D:outerBack,G:outerFront,capPoints:newCap,cap,ease,height:height+lift},m,bottom,upperY);
+  guides.wrist=[bottom.map(([x,y])=>[x+shift,y])];
+  guides.length.push([[shift,lowerTop],[shift,lowerBottom]]);
+  return {...base,guides,geometry:upper+`<g transform="translate(${shift} 0)">${lower}</g>`,
     left:Math.min(...upperOutline.map(p=>p[0]))-.5,
     right:Math.max(...upperOutline.map(p=>p[0]),shift+Math.max(X,Y)/2)+.5,
     hem:Math.max(upperY+.5,lowerBottom+.5),wrist:X,cap,ease,height:height+lift,
@@ -376,6 +399,42 @@ function printPages(pattern){
   return pages+`<section class="sheet"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 26.7"><rect x="1" y="2" width="5" height="5" fill="none" stroke="#24271f" stroke-width=".045"/>${label(1,1.4,"carré de contrôle · 5 × 5 cm",.52,"start")}</svg><p>Vérifie le carré avant d’assembler le patron. Découpe les pages du patron le long de leur cadre.</p></section>`;
 }
 let activePattern;
+let pinnedMeasure="";
+let transientMeasure="";
+const measureDescriptions={
+  wrist:"Bas de manche · bord inférieur du patron.",
+  cap:"Tête de manche · courbe du dessous de bras dos au dessous de bras devant.",
+  ease:"Embu · longueur de courbe entre les deux repères d’emmanchure.",
+  biceps:"Ligne de biceps · entre les deux dessous de bras.",
+  height:"Hauteur de tête · distance verticale entre le sommet et la ligne de biceps.",
+  length:"Longueur · du sommet de la manche à son bas."
+};
+const measureCards=[...document.querySelectorAll(".measure-card")];
+function showMeasure(){
+  const key=transientMeasure || pinnedMeasure;
+  const paths=activePattern?.guides?.[key] ?? [];
+  const overlay=byId("measure-overlay");
+  if(overlay) overlay.innerHTML=paths.filter(points=>points.length>1)
+    .map(points=>`<path class="measure-overlay" d="M${pathOf(points)}"/>`).join("");
+  let description=measureDescriptions[key];
+  if(key==="ease" && mode==="gigot") description="Fronces à la tête · portion à froncer entre les deux repères.";
+  if(key==="wrist" && mode==="tulipe") description="Les deux pans de la tulipe ont des bords distincts. Le tracé ne calcule pas un tour de bas unique.";
+  if(key==="biceps" && mode==="gigot") description="Dessous de bras du haut élargi. La valeur affichée correspond à la manche de base.";
+  if(key==="length" && mode==="gigot") description="Longueur de bras saisie. Les traits suivent l’axe des deux pièces. Le haut comprend le volume ajouté à la tête.";
+  byId("measure-guide").textContent=activePattern ? (description ?? "Survole ou sélectionne une mesure pour la repérer sur le patron.") : "";
+  for(const card of measureCards){
+    card.disabled=!activePattern;
+    card.setAttribute("aria-pressed",String(card.dataset.measure===pinnedMeasure && Boolean(activePattern)));
+  }
+}
+for(const card of measureCards){
+  const key=card.dataset.measure;
+  card.addEventListener("pointerenter",event=>{if(event.pointerType!=="touch"){transientMeasure=key;showMeasure();}});
+  card.addEventListener("pointerleave",()=>{transientMeasure="";showMeasure();});
+  card.addEventListener("focus",()=>{transientMeasure=key;showMeasure();});
+  card.addEventListener("blur",()=>{transientMeasure="";showMeasure();});
+  card.addEventListener("click",()=>{pinnedMeasure=pinnedMeasure===key?"":key;transientMeasure="";showMeasure();});
+}
 let mode="base";
 
 function updateSuggestions(base,m){
@@ -419,7 +478,7 @@ function update(event){
     };
     activePattern=renderers[mode](base,measures);
     const {geometry,left,right,hem,wrist,cap,biceps,ease,height}=activePattern;
-    byId("drawing").innerHTML=`<svg role="img" aria-label="patron de ${activePattern.name} avec repères devant et dos" viewBox="${left-2} -1.7 ${right-left+4} ${hem+4}"><defs><pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#c4c9b7" stroke-width=".045"/></pattern></defs><rect x="${left-2}" y="-1.7" width="${right-left+4}" height="${hem+4}" fill="url(#grid)"/>${geometry}</svg>`;
+    byId("drawing").innerHTML=`<svg role="img" aria-label="patron de ${activePattern.name} avec repères devant et dos" viewBox="${left-2} -1.7 ${right-left+4} ${hem+4}"><defs><pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#c4c9b7" stroke-width=".045"/></pattern></defs><rect x="${left-2}" y="-1.7" width="${right-left+4}" height="${hem+4}" fill="url(#grid)"/>${geometry}<g id="measure-overlay" aria-hidden="true"></g></svg>`;
     byId("wrist-label").textContent=mode==="gigot" ? "largeur au poignet X" : "bas de manche";
     byId("wrist").textContent=wrist===null ? "—" : format(wrist);
     byId("cap").textContent=format(cap);
@@ -455,6 +514,7 @@ function update(event){
     error.hidden=false;
   }
   byId("print").disabled=!activePattern;
+  showMeasure();
 }
 form.addEventListener("submit",event=>{
   event.preventDefault();
