@@ -431,7 +431,7 @@ const inputGuides={
   elbow:["elbowHeight","Hauteur du coude · distance verticale de l’épaule à la ligne de coude."],
   elbowRound:["elbow","Tour de coude du corps, comparé à la largeur de la manche au coude."],
   wrist:["wrist","Tour de poignet du corps. Le trait indique le bord de manche correspondant."],
-  wristEase:["wrist","Aisance ajoutée au poignet pour les variantes qui l’utilisent."],
+  wristEase:[null,"Aisance au poignet · marge ajoutée au tour de poignet pour calculer le tour fini lorsque la variante l’utilise. Cette marge se répartit autour du poignet."],
   butterflyLength:["length","Longueur de la manche papillon."],
   flare:["wrist","L’évasement ajoute de la largeur au bas de la manche."],
   puffLength:["length","Longueur de la manche bouffante."],
@@ -452,14 +452,14 @@ for(const label of byId("fields").querySelectorAll("label")){
     if(hoveredInput===input.name) hoveredInput="";
     showMeasure();
   });
-  input.addEventListener("focus",()=>{focusedInput=input.name;showMeasure();});
+  input.addEventListener("focus",()=>{hoveredInput="";focusedInput=input.name;showMeasure();});
   input.addEventListener("blur",()=>{focusedInput="";showMeasure();});
 }
 const measureCards=[...document.querySelectorAll(".measure-card")];
 function showMeasure(){
   const input=hoveredInput || focusedInput;
   const inputGuide=inputGuides[input];
-  const key=transientMeasure || inputGuide?.[0] || pinnedMeasure;
+  const key=transientMeasure || (inputGuide ? inputGuide[0] : pinnedMeasure);
   const guideAvailable=!(["elbow","elbowHeight"].includes(inputGuide?.[0]) && ["papillon","bouffante","tulipe"].includes(mode));
   const paths=guideAvailable ? (activePattern?.guides?.[key] ?? []) : [];
   const overlay=byId("measure-overlay");
@@ -474,7 +474,7 @@ function showMeasure(){
     description=inputGuide[1];
     if(key==="elbowHeight" && mode==="gigot") description+=" Le départ correspond à l’épaule de base, sous le volume ajouté.";
     if(key==="elbow" && mode==="gigot") description+=" Le surlignage montre le raccord, 3 cm sous la ligne de coude.";
-    if(!paths.some(points=>points.length>1)) description+=" Ce repère ne figure pas sur cette variante.";
+    if(key && !paths.some(points=>points.length>1)) description+=" Ce repère ne figure pas sur cette variante.";
   }
   byId("measure-guide").textContent=activePattern ? (description ?? "Survole ou sélectionne une mesure pour la repérer sur le patron.") : "";
   for(const card of measureCards){
