@@ -15,6 +15,7 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 [hidden]{display:none!important}.variants{margin:0 0 24px}.variant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.variant-grid article{border:1px solid var(--line);padding:12px}.variant-grid h3{font-size:16px;margin:0}.variant-grid p{font-size:13px;margin:6px 0}.mode{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.mode button[aria-pressed="true"]{background:var(--accent);font-weight:bold}
 .stats #ease-card[data-warning="true"]{background:#fbe5e2;color:#821d19;box-shadow:inset 0 0 0 1px #b64137}#ease-warning{display:block;margin-top:5px;font-size:11px;line-height:1.3;color:inherit}
 .stats .measure-card{text-align:left;cursor:pointer;background:#edeee5;border:1px solid transparent;padding:9px;font-size:12px}.stats .measure-card[aria-pressed="true"],.stats .measure-card:focus-visible{outline:2px solid #476000;outline-offset:1px}.measure-guide{color:#505548;font-size:13px;min-height:2.8em;margin:0 0 8px}.measure-overlay{pointer-events:none;fill:none;stroke:#765700;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.base-comparison{display:flex;align-items:center;gap:8px;margin:4px 0 12px;width:fit-content}.base-comparison input{width:16px;height:16px;margin:0;accent-color:#486329}.base-reference{fill:#53708c;fill-opacity:.045;stroke:#526b80;stroke-opacity:.65;stroke-width:1.6;stroke-dasharray:6 4;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 </style>
 </head>
 <body>
@@ -46,6 +47,7 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 <p id="result-status" role="status"></p>
 <div class="stats"><button class="measure-card" type="button" data-measure="wrist" aria-pressed="false"><strong id="wrist">—</strong><span id="wrist-label">bas de manche</span></button><button class="measure-card" type="button" data-measure="cap" aria-pressed="false"><strong id="cap">—</strong>tête de manche</button><button class="measure-card" id="ease-card" type="button" data-measure="ease" aria-pressed="false"><strong id="ease">—</strong><span id="ease-label">embu total</span><small id="ease-warning" hidden>embu requis selon le cours<br>2 cm ≤ embu ≤ 4 cm</small></button><button class="measure-card" type="button" data-measure="biceps" aria-pressed="false"><strong id="biceps">—</strong>tour au biceps</button><button class="measure-card" type="button" data-measure="length" aria-pressed="false"><strong id="length">—</strong>longueur</button><button class="measure-card" type="button" data-measure="height" aria-pressed="false"><strong id="height">—</strong>hauteur de tête</button></div>
 <p class="measure-guide" id="measure-guide" aria-live="polite"></p>
+<label class="base-comparison" id="base-comparison" hidden><input type="checkbox" id="show-base"> afficher le patron de base en transparence</label>
 <div class="drawing" id="drawing"></div>
 <p id="error" class="error" role="alert" hidden></p>
 <p class="note" id="fit"></p>
@@ -331,7 +333,7 @@ function renderTulip(base,m){
   guides.overlap=[sliceArc(backCap,start,end),move(sliceArc(frontCap,0,end-start))];
   guides.ease=guides.ease.flatMap(()=>[sliceArc(backCap,m.back,Math.min(end,cap-m.front)),move(sliceArc(frontCap,Math.max(0,m.back-start),cap-m.front-start))]);
   guides.biceps=[[D,[0,height]],move([[0,height],G])];
-  return {...base,guides,geometry,left:D[0]-.5,right:shift+G[0]+.5,hem:length,
+  return {...base,guides,geometry,basePositions:[[0,0],[shift,0]],left:D[0]-.5,right:shift+G[0]+.5,hem:length,
     length,wrist:null,name:"manche tulipe",
     note:`Deux pans à assembler. Superpose le pan devant sur le pan dos en alignant leurs repères autour du cran d’épaule. Les ${format(m.overlap)} de recouvrement se mesurent le long de la tête. Vérifie le croisé sur toile.`};
 }
@@ -421,7 +423,7 @@ function renderGigot(base,m){
   guides.elbowHeight=[[[0,lift],[0,lift+m.elbow]]];
   guides.elbow=[upperBottom];
   guides.length.push([[shift,lowerTop],[shift,lowerBottom]]);
-  return {...base,guides,geometry:upper+`<g transform="translate(${shift} 0)">${lower}</g>`,
+  return {...base,guides,basePositions:[[0,lift]],geometry:upper+`<g transform="translate(${shift} 0)">${lower}</g>`,
     left:Math.min(...upperOutline.map(p=>p[0]))-.5,
     right:Math.max(...upperOutline.map(p=>p[0]),shift+Math.max(X,Y)/2)+.5,
     hem:Math.max(...upperOutline.map(p=>p[1]),lowerBottom+.5),wrist:X,cap,ease,height:topHeight,
@@ -562,8 +564,24 @@ function update(event){
       bouffante:(base,m)=>renderVolume(base,m,"bouffante")
     };
     activePattern=renderers[mode](base,measures);
-    const {geometry,left,right,hem,wrist,cap,biceps,ease,height}=activePattern;
-    byId("drawing").innerHTML=`<svg role="img" aria-label="patron de ${activePattern.name} avec repères devant et dos" viewBox="${left-2} -1.7 ${right-left+4} ${hem+4}"><defs><pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#c4c9b7" stroke-width=".045"/></pattern></defs><rect x="${left-2}" y="-1.7" width="${right-left+4}" height="${hem+4}" fill="url(#grid)"/>${geometry}<g id="measure-overlay" aria-hidden="true"></g></svg>`;
+    const {geometry,wrist,cap,biceps,ease,height}=activePattern;
+    let {left,right,hem}=activePattern;
+    const comparison=mode!=="base";
+    byId("base-comparison").hidden=!comparison;
+    let reference="";
+    if(comparison && byId("show-base").checked){
+      const positions=activePattern.basePositions ?? [[0,0]];
+      const outline=[...base.capPoints,...base.hemPoints.slice().reverse()];
+      const shape=pathOf(outline);
+      const baseBottom=Math.max(...base.hemPoints.map(point=>point[1]));
+      for(const [x,y] of positions){
+        left=Math.min(left,base.D[0]+x);
+        right=Math.max(right,base.G[0]+x);
+        hem=Math.max(hem,baseBottom+y);
+        reference+=`<path class="base-reference" transform="translate(${x} ${y})" d="M${shape} Z"/>`;
+      }
+    }
+    byId("drawing").innerHTML=`<svg role="img" aria-label="patron de ${activePattern.name} avec repères devant et dos" viewBox="${left-2} -1.7 ${right-left+4} ${hem+4}"><defs><pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#c4c9b7" stroke-width=".045"/></pattern></defs><rect x="${left-2}" y="-1.7" width="${right-left+4}" height="${hem+4}" fill="url(#grid)"/>${reference}${geometry}<g id="measure-overlay" aria-hidden="true"></g></svg>`;
     byId("wrist-label").textContent=mode==="gigot" ? "largeur au poignet X" : "bas de manche";
     byId("wrist").textContent=wrist===null ? "—" : format(wrist);
     byId("cap").textContent=format(cap);
@@ -587,6 +605,7 @@ function update(event){
     error.hidden=true;
   }catch(problem){
     activePattern=null;
+    byId("base-comparison").hidden=true;
     byId("ease-card").dataset.warning="false";
     byId("ease-warning").hidden=true;
     byId("drawing").replaceChildren();
@@ -620,6 +639,7 @@ for(const variant of modes){
   byId("mode-"+variant).addEventListener("click",()=>selectMode(variant));
   if(variant!=="base") byId("try-"+variant).addEventListener("click",()=>selectMode(variant,true));
 }
+byId("show-base").addEventListener("change",update);
 form.addEventListener("input",update);
 form.addEventListener("change",update);
 form.addEventListener("reset",()=>setTimeout(()=>selectMode("base"),0));
