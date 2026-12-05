@@ -19,6 +19,21 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 .atelier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:20px 0 30px}.atelier-grid a{display:flex;flex-direction:column;gap:10px;padding:20px;background:#fffefa;border:1px solid var(--line);color:var(--ink);text-decoration:none}.atelier-grid a:hover,.atelier-grid a:focus-visible{background:var(--accent)}.atelier-grid strong{font-size:21px}.atelier-grid span,.atelier-back{font-size:14px}.atelier-back{display:inline-block;margin-top:18px;color:inherit}.atelier-back+h1{margin-top:14px}.cat-actions{margin-top:18px}.ease-table{width:100%;border-collapse:collapse;font-size:clamp(11px,2.1vw,15px)}.ease-table th,.ease-table td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}.ease-table thead{background:#edeee5}.ease-table td{white-space:nowrap}
 .bodice-family{flex:1 1 100%;border:1px solid var(--line);background:#fffefa}.bodice-family summary{cursor:pointer;padding:9px 12px;font-size:14px;font-weight:bold}.bodice-family .mode{padding:0 10px 10px;margin:0}.bodice-family button{font-size:13px}
 .atelier-grid .atelier-disabled{display:flex;flex-direction:column;gap:10px;padding:20px;background:#eae9e2;border:1px solid var(--line);color:#646658;cursor:not-allowed}
+
+@font-face { font-family: "Archivo"; src: url("https://framerusercontent.com/third-party-assets/fontshare/wf/RJX4LSNI55LNZ6QWGQALARVRCFUYJDBE/HQPW4MP6HXPYZKXF6CFWGJ6ZOJBHKM3X/UHPKREF72UMVMQSKHPDQ42AVOZPICLOJ.woff2"); font-display: swap; font-style: normal; font-weight: 700 }
+@font-face { font-family: "Archivo"; src: url("https://framerusercontent.com/third-party-assets/fontshare/wf/YSKLU24545WP65XCD7ZVOFPD6AKR3JSM/SPF276V6UKGPA6W5ZNFTEWBJXRSQNXCR/7BTLO3ZVFMNDGT63YATXTEALTKTYZUZG.woff2"); font-display: swap; font-style: normal; font-weight: 400 }
+:root{font-family:Archivo,Arial,sans-serif;--line:#c7c7c2;--ink:#111;color:var(--ink)}
+h1{font-size:clamp(32px,4vw,48px);line-height:1.2;font-weight:400;letter-spacing:-.02em}
+h2,.atelier-grid strong{font-size:20px;line-height:1.2}
+p{line-height:1.6}
+.intro{font-size:16px;letter-spacing:-.02em}
+label,.input,.atelier-grid span,.atelier-back{font-size:14px}
+button{font:600 14px/1.2 Archivo,Arial,sans-serif;border:1px solid var(--ink);border-radius:0;padding:12px 20px;min-height:44px}
+button.primary,.mode button[aria-pressed="true"]{font-weight:600}
+.stats .measure-card{min-height:44px;font-weight:400}
+.mode button{padding-inline:12px}
+.drawing svg{font-family:Archivo,Arial,sans-serif}
+@media(max-width:480px){input:not([type="checkbox"]){font-size:16px}}
 </style>
 </head>
 <body>
@@ -27,7 +42,7 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 <main>
 <section id="home-view">
 <h1>atelier de patronage</h1>
-<p class="intro">Choisis une base à tracer ou explore les règles de coupe à plat.</p>
+<p class="intro">choisis une base à tracer ou explore les règles de coupe à plat.</p>
 <div class="atelier-grid">
 <a href="#manches"><strong>manches</strong><span>manche de base et transformations</span></a>
 <a href="#jupe"><strong>jupe</strong><span>jupe de base, Charlotte et panneaux</span></a>
@@ -60,13 +75,13 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 <a class="atelier-back" href="#">← tous les modules</a>
 
 <h1>patronage de manche</h1>
-<p class="intro">Trace la manche de base de ton corsage, puis explore les transformations à partir des mêmes mesures.</p>
+<p class="intro">trace la manche de base de ton corsage, puis explore les transformations à partir des mêmes mesures.</p>
 <div class="layout">
 <form class="panel" id="measures" novalidate>
 <h2>mesures en cm</h2>
-<p id="startup" class="note">Si ce message reste affiché, cet aperçu bloque les scripts. Télécharge le fichier HTML et ouvre-le directement dans ton navigateur.</p>
+<p id="startup" class="note">si ce message reste affiché, cet aperçu bloque les scripts. télécharge le fichier HTML et ouvre-le directement dans ton navigateur.</p>
 <div id="fields"></div>
-<p class="hint">Le tracé se recalcule à chaque saisie. Sur mobile, le bouton ci-dessous t’amène au résultat.</p>
+<p class="hint">le tracé se recalcule à chaque saisie. sur mobile, le bouton ci-dessous t’amène au résultat.</p>
 <p class="error" id="form-error" role="alert" hidden></p>
 <div class="form-actions"><button class="primary" id="show-pattern" type="submit" disabled>voir le tracé</button><button id="reset" type="reset" disabled>rétablir l’exemple</button></div>
 <p id="submit-status" class="note" role="status"></p>
@@ -88,8 +103,8 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 <div class="drawing" id="drawing"></div>
 <p id="error" class="error" role="alert" hidden></p>
 <p class="note" id="fit"></p>
-<p class="note">Tracé sur la ligne de couture, sans marges. Les courbes au pistolet sont interpolées. Contrôle les coutures à assembler et la mobilité sur toile.</p>
-<p class="note">Pour le PDF, imprime en A4 à 100 % avec les en-têtes et pieds de page désactivés. Vérifie le carré de 5 cm, puis assemble les pages bord à bord selon les repères ligne et colonne.</p>
+<p class="note">tracé sur la ligne de couture, sans marges. les courbes au pistolet sont interpolées. contrôle les coutures à assembler et la mobilité sur toile.</p>
+<p class="note">pour le PDF, imprime en A4 à 100 % avec les en-têtes et pieds de page désactivés. vérifie le carré de 5 cm, puis assemble les pages bord à bord selon les repères ligne et colonne.</p>
 </section>
 </div>
 <section class="panel variants" aria-labelledby="variants-title">
@@ -110,20 +125,20 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 <script>
 "use strict";
 const groups = [
-  { title:"corsage", hint:"Relève la profondeur d’emmanchure sur le tracé du corsage. Mesure séparément les courbes devant et dos sur la ligne de couture.", fields:[
+  { title:"corsage", hint:"relève la profondeur d’emmanchure sur le tracé du corsage. mesure séparément les courbes devant et dos sur la ligne de couture.", fields:[
     ["depth","profondeur d’emmanchure",18,8,40],["front","emmanchure devant",21.5,10,50],["back","emmanchure dos",19.3,10,50]] },
-  { title:"bras et poignet", hint:"Mesure les longueurs depuis l’épaule. Les valeurs au coude sont des exemples à remplacer par tes mesures.", fields:[
+  { title:"bras et poignet", hint:"mesure les longueurs depuis l’épaule. les valeurs au coude sont des exemples à remplacer par tes mesures.", fields:[
     ["length","longueur de bras",58,20,90],["elbow","hauteur du coude",34,12,70],["elbowRound","tour de coude",24,12,50],
     ["wrist","tour de poignet",16,9,35],["wristEase","aisance au poignet",3,0,25]] }
 ];
 const options = {
-  papillon:{title:"réglages papillon",hint:"L’ampleur ajoute de la largeur au bas. La tête reste commune.",fields:[
+  papillon:{title:"réglages papillon",hint:"l’ampleur ajoute de la largeur au bas. la tête reste commune.",fields:[
     ["butterflyLength","longueur de manche",25,12,90],["flare","largeur ajoutée au bas",16,1,60]]},
-  bouffante:{title:"réglages bouffante",hint:"L’ampleur est un pourcentage du tour fini après fronces. 180 % donne environ 1,8 fois le tour fini.",fields:[
+  bouffante:{title:"réglages bouffante",hint:"l’ampleur est un pourcentage du tour fini après fronces. 180 % donne environ 1,8 fois le tour fini.",fields:[
     ["puffLength","longueur de manche",58,12,90],["gather","ampleur avant fronces",180,110,350,"%"]]},
-  gigot:{title:"réglages gigot",hint:"Mesure l’avant-bras au niveau du raccord. La croisure est ajoutée de chaque côté. Le cours prévoit 1 cm d’aisance.",fields:[
+  gigot:{title:"réglages gigot",hint:"mesure l’avant-bras au niveau du raccord. la croisure est ajoutée de chaque côté. le cours prévoit 1 cm d’aisance.",fields:[
     ["forearm","tour d’avant-bras",26,12,55],["underlap","croisure par côté",1.5,0,5]]},
-  tulipe:{title:"réglages tulipe",hint:"Le recouvrement est mesuré le long de la tête de manche autour du cran d’épaule.",fields:[
+  tulipe:{title:"réglages tulipe",hint:"le recouvrement est mesuré le long de la tête de manche autour du cran d’épaule.",fields:[
     ["tulipLength","longueur de manche",24,12,75],["overlap","recouvrement des pans",6,1,20]]}
 };
 const modes=["base","entravee",...Object.keys(options)];
@@ -143,7 +158,7 @@ function readMeasures(){
     const value = /^[0-9]+(?:[.,][0-9]+)?$/.test(raw) ? Number(raw.replace(",", ".")) : NaN;
     const valid = Number.isFinite(value) && value >= min && value <= max;
     form.elements.namedItem(id).setAttribute("aria-invalid",String(!valid));
-    if(!valid && !message) message = `Saisis une mesure entre ${min} et ${max} ${unit} pour « ${label} ».`;
+    if(!valid && !message) message = `saisis une mesure entre ${min} et ${max} ${unit} pour « ${label} ».`;
     measures[id] = value;
   }
   if(message) throw Error(message);
@@ -199,7 +214,7 @@ function buildBase(m){
   const height=m.depth*.8;
   const halfWidth=armhole*3/8;
   const biceps=2*halfWidth;
-  if(m.elbow<=height || m.elbow>=m.length) throw Error("La ligne de coude doit être située entre le dessous de bras et le poignet.");
+  if(m.elbow<=height || m.elbow>=m.length) throw Error("la ligne de coude doit être située entre le dessous de bras et le poignet.");
   const D=[-halfWidth,height],A=[0,0],G=[halfWidth,height];
   const H=[-halfWidth/2,height/3],I=[halfWidth/2+1,height/2];
   const capPoints=smooth([D,offset(D,H,1/3,.7),H,offset(H,A,.5,-1.3),A,
@@ -208,13 +223,13 @@ function buildBase(m){
   const ease=cap-armhole;
 
   const halfWrist=halfWidth-2;
-  if(halfWrist*2<=m.wrist) throw Error("Le bas de la manche de base doit être plus large que le poignet. Vérifie les emmanchures et le tour de poignet.");
+  if(halfWrist*2<=m.wrist) throw Error("le bas de la manche de base doit être plus large que le poignet. vérifie les emmanchures et le tour de poignet.");
   const K=[-halfWrist,m.length],L=[halfWrist,m.length];
   const opening=offset(K,[0,m.length],.5,1);
   const elbowRatio=(m.elbow-height)/(m.length-height);
   const backElbow=mix(D,K,elbowRatio);
   const frontElbow=mix(G,L,elbowRatio);
-  if(frontElbow[0]-backElbow[0]<=m.elbowRound) throw Error("La largeur de manche de base au coude doit dépasser le tour de coude.");
+  if(frontElbow[0]-backElbow[0]<=m.elbowRound) throw Error("la largeur de manche de base au coude doit dépasser le tour de coude.");
   const hemPoints=smooth([K,opening,[0,m.length],offset([0,m.length],L,.5,-1),L]);
   const wrist=lengthOf(hemPoints);
   const marks=ease>=0 ? markAt(capPoints,m.back)+markAt(capPoints,cap-m.front)+markAt(capPoints,m.back+ease/2) : "";
@@ -258,21 +273,21 @@ function renderEntravee(base,m){
   const pivot=[opening[0],m.elbow];
   const wristTarget=m.wrist+m.wristEase;
   const turn=-Math.asin(-opening[0]/distance(pivot,opening));
-  if(!Number.isFinite(turn)) throw Error("La ligne de coude est trop près du poignet pour tracer le pivot.");
+  if(!Number.isFinite(turn)) throw Error("la ligne de coude est trop près du poignet pour tracer le pivot.");
   const rotate=([x,y])=>{
     const dx=x-pivot[0],dy=y-pivot[1];
     return [pivot[0]+Math.cos(turn)*dx-Math.sin(turn)*dy,pivot[1]+Math.sin(turn)*dx+Math.cos(turn)*dy];
   };
   const dartLower=rotate(backElbow);
   const backHem=rotate(K),join=rotate(opening);
-  if(wristTarget>=biceps) throw Error("Pour entraver la manche, le bas fini doit rester moins large que le dessous de bras.");
+  if(wristTarget>=biceps) throw Error("pour entraver la manche, le bas fini doit rester moins large que le dessous de bras.");
   // Redraw the hem through the pivoted opening and solve for the requested curved length.
   const hemAt=width=>{
     const end=[join[0]+width,L[1]];
     return smooth([backHem,join,mix(join,end,.5).map((v,i)=>i===1?v-.15:v),end]);
   };
   let low=0,high=wristTarget;
-  if(lengthOf(hemAt(low))>=wristTarget) throw Error("Le tour de poignet demandé est trop petit pour ce pivot.");
+  if(lengthOf(hemAt(low))>=wristTarget) throw Error("le tour de poignet demandé est trop petit pour ce pivot.");
   for(let i=0;i<32;i++){
     const middle=(low+high)/2;
     if(lengthOf(hemAt(middle))<wristTarget) low=middle;
@@ -308,12 +323,12 @@ function renderVolume(base,m,style){
   const {G,D,height,capPoints,marks}=base;
   const butterfly=style==="papillon";
   const length=butterfly ? m.butterflyLength : m.puffLength;
-  if(length<=height+1) throw Error(`Choisis une longueur supérieure à ${format(height+1)} pour garder la tête de manche entière.`);
+  if(length<=height+1) throw Error(`choisis une longueur supérieure à ${format(height+1)} pour garder la tête de manche entière.`);
   const endRatio=Math.max(0,Math.min(1,(length-height)/(m.length-height)));
   const baseWidth=mix(G,base.L,endRatio)[0]*2;
   const cuff=m.wrist+m.wristEase;
   const width=butterfly ? baseWidth+m.flare : cuff*m.gather/100;
-  if(!butterfly && width<=baseWidth) throw Error("Augmente le taux de fronces pour que le bas bouffant soit plus large que la base à cette hauteur.");
+  if(!butterfly && width<=baseWidth) throw Error("augmente le taux de fronces pour que le bas bouffant soit plus large que la base à cette hauteur.");
   const endHeight=butterfly ? length- Math.min(m.flare*.12,(length-height)*.4) : length- Math.min(1.2,(length-height)*.35);
   const leftEnd=[-width/2,endHeight],rightEnd=[width/2,endHeight];
   const hemPoints=smooth([rightEnd,[width/4,(endHeight+length)/2],[0,length],[-width/4,(endHeight+length)/2],leftEnd]);
@@ -324,7 +339,7 @@ function renderVolume(base,m,style){
     label(0,length+.95,butterfly?"bas évasé":`froncer à ${format(cuff)}`,.56));
   return {...base,geometry,left:Math.min(...outline.map(p=>p[0])),right:Math.max(...outline.map(p=>p[0])),
     hem:length,length,wrist:lengthOf(hemPoints),guides:measureGuides(base,m,hemPoints,length),name:butterfly?"manche papillon":"manche bouffante",
-    note:butterfly?"Tête conservée. L’évasement est réparti par une courbe numérique. Pour le rendu exact du cours, compare avec la méthode par fentes et écartements.":`Tête conservée. Fronce le bas jusqu’à ${format(cuff)} pour le bracelet. Le bracelet se trace à part.`};
+    note:butterfly?"tête conservée. l’évasement est réparti par une courbe numérique. pour le rendu exact du cours, compare avec la méthode par fentes et écartements.":`tête conservée. fronce le bas jusqu’à ${format(cuff)} pour le bracelet. le bracelet se trace à part.`};
 }
 
 function sliceArc(points,start,end){
@@ -345,10 +360,10 @@ function sliceArc(points,start,end){
 function renderTulip(base,m){
   const {D,G,height,cap,capPoints}=base;
   const length=m.tulipLength;
-  if(length<=height+1) throw Error(`Choisis une longueur supérieure à ${format(height+1)} pour garder la tête de manche entière.`);
+  if(length<=height+1) throw Error(`choisis une longueur supérieure à ${format(height+1)} pour garder la tête de manche entière.`);
   const shoulder=m.back+base.ease/2;
   const start=shoulder-m.overlap/2,end=shoulder+m.overlap/2;
-  if(start<=0 || end>=cap) throw Error("Réduis le recouvrement pour le garder sur la tête de manche.");
+  if(start<=0 || end>=cap) throw Error("réduis le recouvrement pour le garder sur la tête de manche.");
   const backCap=sliceArc(capPoints,0,end),frontCap=sliceArc(capPoints,start,cap);
   const backEnds=smooth([backCap.at(-1),[G[0]*.54,height+.24*(length-height)],
     [D[0]*.18,length],[D[0]*.69,length-.5],[D[0]*.87,height+.87*(length-height)],D]);
@@ -373,13 +388,13 @@ function renderTulip(base,m){
   guides.biceps=[[D,[0,height]],move([[0,height],G])];
   return {...base,guides,geometry,basePositions:[[0,0],[shift,0]],left:D[0]-.5,right:shift+G[0]+.5,hem:length,
     length,wrist:null,name:"manche tulipe",
-    note:`Deux pans à assembler. Superpose le pan devant sur le pan dos en alignant leurs repères autour du cran d’épaule. Les ${format(m.overlap)} de recouvrement se mesurent le long de la tête. Vérifie le croisé sur toile.`};
+    note:`deux pans à assembler. superpose le pan devant sur le pan dos en alignant leurs repères autour du cran d’épaule. les ${format(m.overlap)} de recouvrement se mesurent le long de la tête. vérifie le croisé sur toile.`};
 }
 
 function renderGigot(base,m){
   const {D,G,K,L,capPoints,height}=base;
   const cut=m.elbow+3;
-  if(cut>=m.length-2) throw Error("Il faut au moins 2 cm pour la pièce basse sous la ligne de coude + 3 cm.");
+  if(cut>=m.length-2) throw Error("il faut au moins 2 cm pour la pièce basse sous la ligne de coude + 3 cm.");
   const ratio=(cut-height)/(m.length-height);
   const backCut=mix(D,K,ratio),frontCut=mix(G,L,ratio);
   const lowerHeight=m.length-cut;
@@ -398,7 +413,7 @@ function renderGigot(base,m){
     const slitBottom=[slitX,cut];
     function place(top,bottom,bottomTarget,topX){
       const sine=(bottomTarget[0]-topX)/(bottom[1]-top[1]);
-      if(Math.abs(sine)>=1) throw Error("Le haut est trop court pour les écartements de la gigot.");
+      if(Math.abs(sine)>=1) throw Error("le haut est trop court pour les écartements de la gigot.");
       const cosine=Math.sqrt(1-sine*sine);
       return ([x,y])=>{
         const dx=x-bottom[0],dy=y-bottom[1];
@@ -466,7 +481,7 @@ function renderGigot(base,m){
     right:Math.max(...upperOutline.map(p=>p[0]),shift+Math.max(X,Y)/2)+.5,
     hem:Math.max(...upperOutline.map(p=>p[1]),lowerBottom+.5),wrist:X,cap,ease,height:topHeight,
     name:"manche gigot",
-    note:`Fronces prévues à la tête : ${format(Math.max(0,ease))}. Bas ajusté de ${format(lowerHeight)} de haut, avec Y = ${format(Y)} et X = ${format(X)}, croisures comprises. Le haut est construit en quatre parties avec les écartements du cours. Les courbes finales sont lissées numériquement. Contrôle le raccord sur toile : le bas de la pièce du haut mesure ${format(lengthOf(upperBottom))}, pour ${format(finishedJoin)} en haut de la pièce basse hors croisures. Résorbe l’excédent au montage suivant le rendu voulu.`};
+    note:`fronces prévues à la tête : ${format(Math.max(0,ease))}. bas ajusté de ${format(lowerHeight)} de haut, avec Y = ${format(Y)} et X = ${format(X)}, croisures comprises. le haut est construit en quatre parties avec les écartements du cours. les courbes finales sont lissées numériquement. contrôle le raccord sur toile : le bas de la pièce du haut mesure ${format(lengthOf(upperBottom))}, pour ${format(finishedJoin)} en haut de la pièce basse hors croisures. résorbe l’excédent au montage suivant le rendu voulu.`};
 }
 
 function printPages(pattern){
@@ -478,38 +493,38 @@ function printPages(pattern){
       pages+=`<section class="sheet"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${x+col*19} ${y+row*26.7} 19 26.7">${pattern.geometry}</svg><p>mok · ${pattern.name} · ligne ${row+1}/${rows} · colonne ${col+1}/${columns}</p></section>`;
     }
   }
-  return pages+`<section class="sheet"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 26.7"><rect x="1" y="2" width="5" height="5" fill="none" stroke="#24271f" stroke-width=".045"/>${label(1,1.4,"carré de contrôle · 5 × 5 cm",.52,"start")}</svg><p>Vérifie le carré avant d’assembler le patron. Découpe les pages du patron le long de leur cadre.</p></section>`;
+  return pages+`<section class="sheet"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 26.7"><rect x="1" y="2" width="5" height="5" fill="none" stroke="#24271f" stroke-width=".045"/>${label(1,1.4,"carré de contrôle · 5 × 5 cm",.52,"start")}</svg><p>vérifie le carré avant d’assembler le patron. découpe les pages du patron le long de leur cadre.</p></section>`;
 }
 let activePattern;
 let pinnedMeasure="";
 let transientMeasure="";
 const measureDescriptions={
-  wrist:"Bas de manche · bord inférieur du patron.",
-  cap:"Tête de manche · courbe du dessous de bras dos au dessous de bras devant.",
-  ease:"Embu · longueur de courbe entre les deux repères d’emmanchure.",
-  biceps:"Ligne de biceps · entre les deux dessous de bras.",
-  height:"Hauteur de tête · distance verticale entre le sommet et la ligne de biceps.",
-  length:"Longueur · du sommet de la manche à son bas."
+  wrist:"bas de manche · bord inférieur du patron.",
+  cap:"tête de manche · courbe du dessous de bras dos au dessous de bras devant.",
+  ease:"embu · longueur de courbe entre les deux repères d’emmanchure.",
+  biceps:"ligne de biceps · entre les deux dessous de bras.",
+  height:"hauteur de tête · distance verticale entre le sommet et la ligne de biceps.",
+  length:"longueur · du sommet de la manche à son bas."
 };
 let hoveredInput="";
 let focusedInput="";
 const inputGuides={
-  depth:["height","Profondeur prise sur le corsage. Le trait montre la hauteur de tête calculée à partir de cette mesure."],
-  front:["front","Emmanchure devant du corsage, reportée sur la tête depuis le dessous de bras devant."],
-  back:["back","Emmanchure dos du corsage, reportée sur la tête depuis le dessous de bras dos."],
-  length:["length","Longueur de bras saisie. Le dessin montre la longueur de la variante affichée."],
-  elbow:["elbowHeight","Hauteur du coude · distance verticale de l’épaule à la ligne de coude."],
-  elbowRound:["elbow","Tour de coude du corps, comparé à la largeur de la manche au coude."],
-  wrist:["wrist","Tour de poignet du corps. Le trait indique le bord de manche correspondant."],
-  wristEase:[null,"Aisance au poignet · marge ajoutée au tour de poignet pour calculer le tour fini lorsque la variante l’utilise. Cette marge se répartit autour du poignet."],
-  butterflyLength:["length","Longueur de la manche papillon."],
-  flare:["wrist","L’évasement ajoute de la largeur au bas de la manche."],
-  puffLength:["length","Longueur de la manche bouffante."],
-  gather:["wrist","Volume à froncer au bas de la manche."],
-  forearm:["forearm","Le tour d’avant-bras sert à calculer le haut de la pièce basse."],
-  underlap:["underlap","Croisure ajoutée de chaque côté de la pièce basse."],
-  tulipLength:["length","Longueur des pans de la manche tulipe."],
-  overlap:["overlap","Segments de tête à superposer sur les deux pans."]
+  depth:["height","profondeur prise sur le corsage. le trait montre la hauteur de tête calculée à partir de cette mesure."],
+  front:["front","emmanchure devant du corsage, reportée sur la tête depuis le dessous de bras devant."],
+  back:["back","emmanchure dos du corsage, reportée sur la tête depuis le dessous de bras dos."],
+  length:["length","longueur de bras saisie. le dessin montre la longueur de la variante affichée."],
+  elbow:["elbowHeight","hauteur du coude · distance verticale de l’épaule à la ligne de coude."],
+  elbowRound:["elbow","tour de coude du corps, comparé à la largeur de la manche au coude."],
+  wrist:["wrist","tour de poignet du corps. le trait indique le bord de manche correspondant."],
+  wristEase:[null,"aisance au poignet · marge ajoutée au tour de poignet pour calculer le tour fini lorsque la variante l’utilise. cette marge se répartit autour du poignet."],
+  butterflyLength:["length","longueur de la manche papillon."],
+  flare:["wrist","l’évasement ajoute de la largeur au bas de la manche."],
+  puffLength:["length","longueur de la manche bouffante."],
+  gather:["wrist","volume à froncer au bas de la manche."],
+  forearm:["forearm","le tour d’avant-bras sert à calculer le haut de la pièce basse."],
+  underlap:["underlap","croisure ajoutée de chaque côté de la pièce basse."],
+  tulipLength:["length","longueur des pans de la manche tulipe."],
+  overlap:["overlap","segments de tête à superposer sur les deux pans."]
 };
 for(const label of byId("fields").querySelectorAll("label")){
   const input=label.querySelector("input");
@@ -536,17 +551,17 @@ function showMeasure(){
   if(overlay) overlay.innerHTML=paths.filter(points=>points.length>1)
     .map(points=>`<path class="measure-overlay" d="M${pathOf(points)}"/>`).join("");
   let description=measureDescriptions[key];
-  if(key==="ease" && mode==="gigot") description="Fronces à la tête · portion à froncer entre les deux repères.";
-  if(key==="wrist" && mode==="tulipe") description="Les deux pans de la tulipe ont des bords distincts. Le tracé ne calcule pas un tour de bas unique.";
-  if(key==="biceps" && mode==="gigot") description="Dessous de bras du haut élargi. La valeur affichée correspond à la manche de base.";
-  if(key==="length" && mode==="gigot") description="Longueur de bras saisie. Les traits suivent l’axe des deux pièces. Le haut comprend le volume ajouté à la tête.";
+  if(key==="ease" && mode==="gigot") description="fronces à la tête · portion à froncer entre les deux repères.";
+  if(key==="wrist" && mode==="tulipe") description="les deux pans de la tulipe ont des bords distincts. le tracé ne calcule pas un tour de bas unique.";
+  if(key==="biceps" && mode==="gigot") description="dessous de bras du haut élargi. la valeur affichée correspond à la manche de base.";
+  if(key==="length" && mode==="gigot") description="longueur de bras saisie. les traits suivent l’axe des deux pièces. le haut comprend le volume ajouté à la tête.";
   if(inputGuide && !transientMeasure){
     description=inputGuide[1];
-    if(key==="elbowHeight" && mode==="gigot") description+=" Le départ correspond à l’épaule de base, sous le volume ajouté.";
-    if(key==="elbow" && mode==="gigot") description+=" Le surlignage montre le raccord, 3 cm sous la ligne de coude.";
+    if(key==="elbowHeight" && mode==="gigot") description+=" le départ correspond à l’épaule de base, sous le volume ajouté.";
+    if(key==="elbow" && mode==="gigot") description+=" le surlignage montre le raccord, 3 cm sous la ligne de coude.";
     if(key && !paths.some(points=>points.length>1)) description+=" Ce repère ne figure pas sur cette variante.";
   }
-  byId("measure-guide").textContent=activePattern ? (description ?? "Survole ou sélectionne une mesure pour la repérer sur le patron.") : "";
+  byId("measure-guide").textContent=activePattern ? (description ?? "survole ou sélectionne une mesure pour la repérer sur le patron.") : "";
   for(const card of measureCards){
     card.disabled=!activePattern;
     card.setAttribute("aria-pressed",String(card.dataset.measure===pinnedMeasure && Boolean(activePattern)));
@@ -567,12 +582,12 @@ function updateSuggestions(base,m){
   const difference=base.wrist-target;
   const comparison=difference>0
     ? ` Environ ${format(difference)} de moins que le bas de la base.`
-    : " Ce tour fini atteint ou dépasse le bas de la base. Vérifie les mesures si tu veux resserrer la manche.";
-  byId("entravee-hint").textContent=`Pivote à la ligne de coude (${format(m.elbow)}) pour former la pince. Bas fini visé de ${format(target)}.${comparison}`;
-  byId("papillon-hint").textContent="Évase la manche en gardant la tête. Règle la longueur et la largeur ajoutée au bas.";
-  byId("bouffante-hint").textContent=`Règle le volume avant fronces. Tour à atteindre au bas après fronces : ${format(target)}.`;
-  byId("gigot-hint").textContent="Haut froncé à la tête et pièce basse ajustée. Règle le tour d’avant-bras et la croisure.";
-  byId("tulipe-hint").textContent=`Deux pans à recouvrir sur la tête de manche de ${format(base.cap)}. Règle la longueur et le recouvrement.`;
+    : " Ce tour fini atteint ou dépasse le bas de la base. vérifie les mesures si tu veux resserrer la manche.";
+  byId("entravee-hint").textContent=`pivote à la ligne de coude (${format(m.elbow)}) pour former la pince. bas fini visé de ${format(target)}.${comparison}`;
+  byId("papillon-hint").textContent="évase la manche en gardant la tête. règle la longueur et la largeur ajoutée au bas.";
+  byId("bouffante-hint").textContent=`règle le volume avant fronces. tour à atteindre au bas après fronces : ${format(target)}.`;
+  byId("gigot-hint").textContent="haut froncé à la tête et pièce basse ajustée. règle le tour d’avant-bras et la croisure.";
+  byId("tulipe-hint").textContent=`deux pans à recouvrir sur la tête de manche de ${format(base.cap)}. règle la longueur et le recouvrement.`;
   byId("variant-grid").hidden=false;
   byId("variant-status").hidden=true;
   for(const variant of modes.slice(1)) byId("try-"+variant).disabled=false;
@@ -591,7 +606,7 @@ function update(event){
   const formError=byId("form-error");
   byId("variant-grid").hidden=true;
   byId("variant-status").hidden=false;
-  byId("variant-status").textContent="Renseigne les mesures de la manche de base pour voir les suggestions.";
+  byId("variant-status").textContent="renseigne les mesures de la manche de base pour voir les suggestions.";
   try{
     const measures=readMeasures();
     const base=buildBase(measures);
@@ -632,14 +647,14 @@ function update(event){
     byId("length").textContent=format(activePattern.length ?? measures.length);
     byId("height").textContent=format(height);
     const changedField=[...measurementFields,...(options[mode]?.fields ?? [])].find(([id])=>id===event?.target?.name);
-    status.textContent=changedField ? `Tracé recalculé · ${changedField[1]} ${changedField[5]==="%" ? measures[changedField[0]]+" %" : format(measures[changedField[0]])}` : `${activePattern.name} · grille de 5 cm`;
+    status.textContent=changedField ? `tracé recalculé · ${changedField[1]} ${changedField[5]==="%" ? measures[changedField[0]]+" %" : format(measures[changedField[0]])}` : `${activePattern.name} · grille de 5 cm`;
     formError.hidden=true;
     byId("fit").textContent=ease>=2 && ease<=4
-      ? "Embu dans la plage de 2 à 4 cm du cours. Les repères indiquent les deux reports d’emmanchure et le cran d’épaule."
-      : "Embu hors de la plage de 2 à 4 cm du cours. Ajuste la tête de manche avant la coupe. Le tracé affiche la construction de départ.";
+      ? "embu dans la plage de 2 à 4 cm du cours. les repères indiquent les deux reports d’emmanchure et le cran d’épaule."
+      : "embu hors de la plage de 2 à 4 cm du cours. ajuste la tête de manche avant la coupe. le tracé affiche la construction de départ.";
     if(mode==="gigot") byId("fit").textContent=activePattern.note;
     else if(activePattern.note) byId("fit").textContent+=" "+activePattern.note;
-    if(mode==="entravee") byId("fit").textContent+=" Vérifie le bas en fermant la pince sur papier.";
+    if(mode==="entravee") byId("fit").textContent+=" vérifie le bas en fermant la pince sur papier.";
     error.hidden=true;
   }catch(problem){
     activePattern=null;
@@ -662,8 +677,8 @@ form.addEventListener("submit",event=>{
   event.preventDefault();
   update();
   if(activePattern){
-    byId("submit-status").textContent=`Tracé affiché · ${activePattern.name}`;
-    byId("result-status").textContent=`Tracé confirmé · ${activePattern.name}`;
+    byId("submit-status").textContent=`tracé affiché · ${activePattern.name}`;
+    byId("result-status").textContent=`tracé confirmé · ${activePattern.name}`;
     const title=byId("pattern-title");
     title.focus({preventScroll:true});
     title.scrollIntoView({block:"start"});
@@ -695,25 +710,25 @@ for(const variant of modes) byId("mode-"+variant).disabled=false;
 // Les trois modules partagent l’affichage et l’impression de l’atelier.
 const catNode=id=>document.getElementById("cat-"+id);
 const courseModules={
-  jupe:{name:"patronage de jupe",intro:"Trace le demi-dos et le demi-devant, puis compare les variantes à la base.",fields:[
+  jupe:{name:"patronage de jupe",intro:"trace le demi-dos et le demi-devant, puis compare les variantes à la base.",fields:[
     ["waist","tour de taille",66],["hips","tour de bassin",92],["high","hauteur des hanches",9],
     ["low","hauteur du bassin",20],["length","longueur de jupe",58],["bustGap","écart de poitrine",20]],
     modes:{base:"jupe de base",charlotte:"jupe Charlotte",panels:"jupe à panneaux",narrow:"panneaux entravés",wide:"panneaux évasés",mermaid:"jupe sirène"},
     options:{charlotte:[["flare","évasement au côté",1.5],["raise","arrondi du bas au côté",1]],
       narrow:[["amount","retrait par bord de couture",.5]],wide:[["amount","évasement par bord de couture",1.5]],mermaid:[["amount","évasement depuis le genou",1.5],["extension","allongement",14]]},
-    source:"Jupe de base, p. 4–11 · Charlotte et jupes à panneaux, p. 23–38. Les valeurs d’évasement et d’allongement sont des réglages en taille réelle."},
-  corsage:{name:"patronage de corsage",intro:"Choisis une transformation du corsage de base ou une finition.",fields:[
+    source:"jupe de base, p. 4–11 · Charlotte et jupes à panneaux, p. 23–38. les valeurs d’évasement et d’allongement sont des réglages en taille réelle."},
+  corsage:{name:"patronage de corsage",intro:"choisis une transformation du corsage de base ou une finition.",fields:[
     ["bust","tour de poitrine",92],["waist","tour de taille",70],["hips","tour de bassin",96],["high","hauteur des hanches",9],["low","hauteur du bassin",20],
     ["bustHeight","hauteur de poitrine",26.5],["bustGap","écart de poitrine",20],["back","longueur taille dos",42],["front","longueur taille devant",46],
     ["backWidth","carrure dos",36],["frontWidth","carrure devant",34.5],["neck","tour d’encolure",38],["shoulder","longueur d’épaule",14]],
     modes:{base:"corsage de base",armhole:"pince d’emmanchure",side:"pince côté",waist:"pince de taille",strap:"découpe bretelle",princess:"découpe princesse",yoke:"empiècement froncé",middle:"découpe milieu devant",square:"encolure carrée",point:"encolure en pointe",round:"encolure ronde",boat:"encolure bateau",single:"croisure simple",double:"croisure double",selfFacing:"parementure à même",separateFacing:"parementure rapportée",neckFacing:"enforme d’encolure",armFacing:"enforme d’emmanchure",joinedFacing:"enforme réunie"},
-    source:"Corsage de base, p. 5–11 · pinces, découpes, encolures et finitions, p. 18–31. Les courbes au pistolet sont lissées numériquement. Vérifie les raccords, la pince fermée et l’aisance sur toile."},
-  principes:{name:"grands principes",intro:"Calcule les mesures avec aisance et compare ligne de couture, ligne de coupe et pièce entière.",fields:[],
+    source:"corsage de base, p. 5–11 · pinces, découpes, encolures et finitions, p. 18–31. les courbes au pistolet sont lissées numériquement. vérifie les raccords, la pince fermée et l’aisance sur toile."},
+  principes:{name:"grands principes",intro:"calcule les mesures avec aisance et compare ligne de couture, ligne de coupe et pièce entière.",fields:[],
     modes:{ease:"aisance du corsage",allowance:"valeurs de couture",mirror:"symétrie au pli"},
     options:{ease:[["bust","tour de poitrine",89],["waist","tour de taille",75],["hips","tour de bassin",96],["neck","tour de cou",35],["front","carrure devant",34],["back","carrure dos",34]],
       allowance:[["width","largeur de la pièce d’exercice",12],["height","hauteur de la pièce d’exercice",18],["margin","valeur de couture",1],["hem","valeur d’ourlet",3]],
       mirror:[["width","largeur de la demi-pièce",12],["height","hauteur de la pièce d’exercice",18],["margin","valeur de couture",1],["hem","valeur d’ourlet",3]]},
-    source:"Grands principes, p. 11 et 15–19. Les valeurs de couture sont à saisir selon la fiche technique. Le rectangle est un exercice de lecture du tracé."}
+    source:"grands principes, p. 11 et 15–19. les valeurs de couture sont à saisir selon la fiche technique. le rectangle est un exercice de lecture du tracé."}
 };
 const catPath=(points,closed=false)=>`M${pathOf(points)}${closed?" Z":""}`;
 const catStroke=(points,style="")=>`<path d="${catPath(points)}" ${style}/>`;
@@ -750,9 +765,9 @@ function catGuides(pattern){
   return gh;
 }
 function drawSkirt(m,mode){
-  if(!(m.high<m.low && m.low<m.length && m.length>12)) throw Error("Les hanches, le bassin et le bas doivent se suivre dans cet ordre.");
+  if(!(m.high<m.low && m.low<m.length && m.length>12)) throw Error("les hanches, le bassin et le bas doivent se suivre dans cet ordre.");
   const half=m.hips/2+1.5,back=half/2-1,front=half/2+1,reduction=half-m.waist/2;
-  if(reduction<0) throw Error("La demi-taille dépasse le demi-bassin avec aisance.");
+  if(reduction<0) throw Error("la demi-taille dépasse le demi-bassin avec aisance.");
   const factor=reduction/14.5;
   const split=["panels","wide","narrow","mermaid"].includes(mode);
   const specs=[{key:"dos",width:back,centers:[back/3,back/3+6],darts:[2.1,2.1],depths:[12,12],side:3,drop:.5},
@@ -763,7 +778,7 @@ function drawSkirt(m,mode){
     const waist=width-sideIn;
     const dartWidth=darts.map(x=>x*factor);
     const bounds=centers.map((x,i)=>[x-dartWidth[i]/2,x+dartWidth[i]/2]);
-    if(waist<2 || bounds[0][0]<=0 || bounds[1][1]>=waist || bounds[0][1]>=bounds[1][0]) throw Error("Les pinces de l’exemple se chevauchent avec ces mesures. Vérifie la répartition à la taille.");
+    if(waist<2 || bounds[0][0]<=0 || bounds[1][1]>=waist || bounds[0][1]>=bounds[1][0]) throw Error("les pinces de l’exemple se chevauchent avec ces mesures. vérifie la répartition à la taille.");
     const waistLine=x=>drop+(-1-drop)*Math.pow(Math.max(0,(x-2)/(waist-2)),2);
     const waistCurve=(a,b)=>Array.from({length:21},(_,i)=>{const x=a+(b-a)*i/20;return [x,waistLine(x)];});
     const sideCurve=smooth([[waist,-1],[width-sideIn*.23,m.high],[width,m.low]],2);
@@ -772,18 +787,18 @@ function drawSkirt(m,mode){
     const horizontal=catStroke([[0,m.high],[width-sideIn*.23,m.high]],cutLine)+catStroke([[0,m.low],[width,m.low]],cutLine);
     if(!split){
       const extension=mode==="charlotte"?m.flare:0,raise=mode==="charlotte"?m.raise:0;
-      if(raise>=m.length-m.low)throw Error("L’arrondi doit rester en dessous du bassin.");
+      if(raise>=m.length-m.low)throw Error("l’arrondi doit rester en dessous du bassin.");
       const hem=smooth([[width+extension,m.length-raise],[(width+extension)/2,m.length],[0,m.length]]);
       return [{label:"demi-"+key,points:[...waistCurve(0,waist),...sideCurve.slice(1),...hem],details:dartsTrace()+horizontal,guides}];
     }
     // Fuse both darts into the first one. Its legs become the two panel edges.
     const center=centers[0],halfDart=(dartWidth[0]+dartWidth[1])/2;
     const a=center-halfDart,b=center+halfDart;
-    if(a<=0 || b>=waist) throw Error("La pince fusionnée sort de la pièce.");
+    if(a<=0 || b>=waist) throw Error("la pince fusionnée sort de la pièce.");
     const tip=[center,depths[0]];
     const extra=mode==="narrow"?-m.amount:["wide","mermaid"].includes(mode)?m.amount:0;
     const extension=mode==="mermaid"?m.extension:0,bottom=m.length+extension;
-    if(Math.abs(extra)>=Math.min(center,width-center)/2)throw Error("L’écart demandé est trop grand pour ces panneaux.");
+    if(Math.abs(extra)>=Math.min(center,width-center)/2)throw Error("l’écart demandé est trop grand pour ces panneaux.");
     const innerSeam=mode==="mermaid"?[[center,m.length]]:[];
     return [
       {label:"milieu "+key,points:[...waistCurve(0,a),tip,...innerSeam,[center+extra,bottom],[0,bottom]],details:"",guides:{length:[[[0,0],[0,bottom]]]}},
@@ -792,8 +807,8 @@ function drawSkirt(m,mode){
   });
   const stats={hip:catMeasure("demi-bassin avec aisance",half),waist:catMeasure("demi-taille",m.waist/2),darts:catMeasure("valeur à répartir",reduction),length:catMeasure("longueur",m.length+(mode==="mermaid"?m.extension:0))};
   return catLayout(courseModules.jupe.modes[mode],pieces,stats,
-    "Le tableau du cours donne une répartition pour la T.36. Pour d’autres mesures, l’outil conserve ces proportions. Contrôle le galbe de taille pinces fermées et les longueurs des coutures avant la coupe."+
-    (mode==="narrow"?" Le cours prévoit une fente milieu dos. Son tracé se fait selon la hauteur voulue.":""));
+    "le tableau du cours donne une répartition pour la T.36. pour d’autres mesures, l’outil conserve ces proportions. contrôle le galbe de taille pinces fermées et les longueurs des coutures avant la coupe."+
+    (mode==="narrow"?" le cours prévoit une fente milieu dos. son tracé se fait selon la hauteur voulue.":""));
 }
 const bodiceFamilies={
   "base":["base"],
@@ -832,14 +847,14 @@ function parallelFacing(points,width){
 }
 
 function drawBodice(m,mode){
-  if(m.high>=m.low||m.front<=m.bustHeight)throw Error("Vérifie les hauteurs de hanche, de bassin et de poitrine.");
+  if(m.high>=m.low||m.front<=m.bustHeight)throw Error("vérifie les hauteurs de hanche, de bassin et de poitrine.");
   const y0=Math.max(2,m.front-m.back+2),B=y0+m.back-m.front,W=y0+m.back,H=W+m.low;
   const chest=y0+m.back/2+1,shoulderLine=chest-(chest-y0)/3;
   const neck=m.neck/6+.5,backChest=m.bust/4,frontChest=m.bust/4+2,backHip=m.hips/4,frontHip=backHip+2;
   const backAtWaist=mix([backChest,chest],[backHip,H],(W-chest)/(H-chest))[0];
   const frontAtWaist=mix([frontChest,chest],[frontHip,H],(W-chest)/(H-chest))[0];
   const X=backAtWaist+frontAtWaist-m.waist/2-1,Y=X/6;
-  if(Y<0||Y>3)throw Error("La répartition simple du cours ne convient pas à ces mesures. Contrôle la taille et la nécessité d’une seconde pince.");
+  if(Y<0||Y>3)throw Error("la répartition simple du cours ne convient pas à ces mesures. contrôle la taille et la nécessité d’une seconde pince.");
   const dart=Y>2?1.5:Y,side=(X-4*dart)/2;
   const nBack=[neck,y0-2],sBack=[neck+(m.shoulder+.5)*8/Math.hypot(8,3.5),y0-2+(m.shoulder+.5)*3.5/Math.hypot(8,3.5)];
   const neckBack=sampleCurve([0,y0],[neck*.5,y0],[neck*.91,y0-.45],nBack);
@@ -858,7 +873,7 @@ function drawBodice(m,mode){
   const backSide=smooth([[backChest,chest],[backAtWaist-side,W],[backHip,H]]);
   const frontSide=smooth([[frontChest,chest],[frontAtWaist-side,W],[frontHip,H]]);
   const backDartX=(backAtWaist-side)/2,frontDartX=bust[0];
-  if(Math.min(backDartX,frontDartX,frontAtWaist-side-frontDartX)<=dart || sFront[1]>=shoulderLine)throw Error("Ces mesures ne permettent pas de placer correctement les pinces et l’emmanchure.");
+  if(Math.min(backDartX,frontDartX,frontAtWaist-side-frontDartX)<=dart || sFront[1]>=shoulderLine)throw Error("ces mesures ne permettent pas de placer correctement les pinces et l’emmanchure.");
   const dartPath=(x,top,bottom)=>catStroke([[x,top],[x-dart,W],[x,bottom],[x+dart,W],[x,top]]);
   const lines=(sideWidth)=>catStroke([[0,W],[sideWidth,W]],cutLine)+catStroke([[0,W+m.high],[sideWidth,W+m.high]],cutLine);
   const backPiece={label:"demi-dos",points:[...neckBack,...armBack,...backSide.slice(1),[0,H]],details:lines(backAtWaist-side)+dartPath(backDartX,W-12,W+12),
@@ -888,7 +903,7 @@ function drawBodice(m,mode){
     const which=mode==="armhole"?32:armFront.length-1+16;
     if(mode==="waist"){
       // Continue each waist leg from the bust tip to the lower edge, then open the slit.
-      if(W-bust[1]<=.5)throw Error("La pointe de sein doit rester au-dessus de la ligne de taille.");
+      if(W-bust[1]<=.5)throw Error("la pointe de sein doit rester au-dessus de la ligne de taille.");
       const waistRun=(H-bust[1])/(W-bust[1]);
       const innerEnd=mix(bust,waistInner,waistRun);
       const outerEnd=close(mix(bust,waistOuter,waistRun));
@@ -896,7 +911,7 @@ function drawBodice(m,mode){
       const crown=mix(bust,midpoint,1+.35/Math.max(.01,distance(bust,midpoint)));
       const outline=[...frontNeck,...closedSide,outerEnd,crown,innerEnd,[0,H]];
       pieces.push(piece("demi-devant",outline,lines(frontAtWaist-side)+catStroke([outerEnd,bust,innerEnd]),frontGuides));
-      extraNote=" La pince de taille s’ouvre du bas jusqu’à la pointe de sein. Les deux jambes délimitent la partie à fermer.";
+      extraNote=" la pince de taille s’ouvre du bas jusqu’à la pointe de sein. les deux jambes délimitent la partie à fermer.";
     }else{
       const cut=sidePath[which],hinge=close(cut);
       const tip=mode==="side"?mix(bust,mix(cut,hinge,.5),Math.min(1,3/distance(bust,cut))):bust;
@@ -907,7 +922,7 @@ function drawBodice(m,mode){
       const edge=[hinge,crown,cut];
       pieces.push(piece("demi-devant",[...frontNeck,...closedSide.slice(0,which+1),...edge.slice(1),...sidePath.slice(which+1),[0,H]],
         bodyDetails+catStroke([hinge,tip,cut]),frontGuides));
-      extraNote=" Contrôle le chapeau et le raccord du bord extérieur pince fermée.";
+      extraNote=" contrôle le chapeau et le raccord du bord extérieur pince fermée.";
     }
   }else if(["strap","princess","middle","yoke"].includes(mode)){
     if(mode==="strap"||mode==="princess"){
@@ -927,21 +942,21 @@ function drawBodice(m,mode){
       const lowerEdge=smooth([mid,l,mix(l,r,.5),r,arm]);
       pieces.push(piece("empiècement devant",[...frontNeck,...closedSide.slice(0,33),...upperEdge.slice(1)],curveNotch(upperEdge,.65)),
         piece("devant bas · fronces",[...lowerEdge,...sidePath.slice(33),[0,H]],curveNotch(lowerEdge,.35)+dartPath(frontDartX,bust[1],waistTip[1])));
-      extraNote=` Bord de la pièce basse ${format(lengthOf(lowerEdge))}. Bord de l’empiècement ${format(lengthOf(upperEdge))}. Compare les crans et répartis les fronces entre eux.`;
+      extraNote=` bord de la pièce basse ${format(lengthOf(lowerEdge))}. bord de l’empiècement ${format(lengthOf(upperEdge))}. compare les crans et répartis les fronces entre eux.`;
     }else{
       const centerCut=[0,bust[1]-Math.min(6,(bust[1]-frontNeck[0][1])/2)];
       const inner=smooth([centerCut,bust,waistInner,waistTip,[frontDartX,H]]);
       const outer=smooth([centerCut,bust,close(waistOuter),close(waistTip),close([frontDartX,H])]);
       pieces.push(piece("devant milieu",[...inner,[0,H]],curveNotch(inner,.42)),
         piece("devant côté",[...closedFront.slice(0,-1),...outer.slice().reverse()],curveNotch(outer,.42),frontGuides));
-      extraNote=" Vérifie les longueurs de la découpe et le placement des crans avant de décalquer.";
+      extraNote=" vérifie les longueurs de la découpe et le placement des crans avant de décalquer.";
     }
   }else if(["square","point","round","boat"].includes(mode)){
     const along=m.shoulder-(m.shoulderLeft??m.shoulder-(m.neckWidth??0));
     const start=mix(neckPoint,closedShoulder,along/m.shoulder);
     const intake=m.neckIntake??0;
     const lower=mode==="boat"?frontNeck[0][1]+.3:frontNeck[0][1]+m.neckDepth;
-    if(along<0||along>=m.shoulder-1||lower>=bust[1]||intake>=start[0])throw Error("Garde au moins 1 cm d’épaule et une encolure au-dessus de la pointe de sein.");
+    if(along<0||along>=m.shoulder-1||lower>=bust[1]||intake>=start[0])throw Error("garde au moins 1 cm d’épaule et une encolure au-dessus de la pointe de sein.");
     const center=[intake,lower];
     let neckline;
     if(mode==="point")neckline=[center,start];
@@ -957,11 +972,11 @@ function drawBodice(m,mode){
     pieces[0]=piece("demi-dos",[...backNeck,...armBack,...backSide.slice(1),[0,H]],backPiece.details,{...backPiece.guides,neck:[backNeck]});
     const neckOutline=[...neckline,...fittedSide];
     pieces.push(piece("demi-devant",[...neckOutline.slice(0,-1),[intake,H]],bodyDetails+fittedDart,{...frontGuides,neck:[neckline]}));
-    extraNote=" La pince d’épaule est reportée au côté.";
+    extraNote=" la pince d’épaule est reportée au côté.";
   }else if(["single","double","selfFacing","separateFacing"].includes(mode)){
     const cross=mode==="double"?m.cross:m.button;
     const facing=m.facing??0;
-    if(m.button<=0||cross<m.button/2||facing>12||(mode.includes("Facing")&&facing<=0))throw Error("Vérifie le diamètre, la croisure et la largeur de parementure.");
+    if(m.button<=0||cross<m.button/2||facing>12||(mode.includes("Facing")&&facing<=0))throw Error("vérifie le diamètre, la croisure et la largeur de parementure.");
     const edge=frontNeck[0][1];
     const extended=[[-cross,edge],...fittedFront,[-cross,H]];
     const center=catStroke([[0,edge],[0,H]],cutLine);
@@ -969,7 +984,7 @@ function drawBodice(m,mode){
     if(mode==="selfFacing"){
       const target=facing-cross;
       const idx=frontNeck.findIndex(p=>p[0]>=target);
-      if(idx<0)throw Error("La parementure dépasse le départ de l’épaule.");
+      if(idx<0)throw Error("la parementure dépasse le départ de l’épaule.");
       const end=idx===0?[target,edge]:mix(frontNeck[idx-1],frontNeck[idx],(target-frontNeck[idx-1][0])/(frontNeck[idx][0]-frontNeck[idx-1][0]));
       const mirror=[...frontNeck.slice(0,idx),end].map(([x,y])=>[-2*cross-x,y]).reverse();
       pieces.push(piece("devant · parementure à même",[[-cross-facing,H],...mirror,...extended],bodyDetails+fittedDart+center+buttons+catStroke([[-cross,edge],[-cross,H]],cutLine),frontGuides));
@@ -978,14 +993,14 @@ function drawBodice(m,mode){
       if(mode==="separateFacing"){
         const target=facing-cross;
         const idx=frontNeck.findIndex(p=>p[0]>=target);
-        if(idx<0)throw Error("La parementure dépasse le départ de l’épaule.");
+        if(idx<0)throw Error("la parementure dépasse le départ de l’épaule.");
         const end=idx===0?[target,edge]:mix(frontNeck[idx-1],frontNeck[idx],(target-frontNeck[idx-1][0])/(frontNeck[idx][0]-frontNeck[idx-1][0]));
         pieces.push(piece("parementure rapportée",[[-cross,edge],...frontNeck.slice(0,idx),end,[target,H],[-cross,H]],center));
       }
     }
-    extraNote=` Croisure ${format(cross)}. La pince d’épaule est reportée au côté.`;
+    extraNote=` croisure ${format(cross)}. la pince d’épaule est reportée au côté.`;
   }else{
-    if(m.facing<=0||m.facing>8)throw Error("Indique une largeur d’enforme entre 0 et 8 cm.");
+    if(m.facing<=0||m.facing>8)throw Error("indique une largeur d’enforme entre 0 et 8 cm.");
     function bands(name,neckline,arm){
       if(mode==="joinedFacing"){
         const boundary=[...neckline,...arm];
@@ -998,11 +1013,11 @@ function drawBodice(m,mode){
       return [piece((mode==="neckFacing"?"enforme d’encolure ":"enforme d’emmanchure ")+name,[...curve,...parallel.reverse()])];
     }
     pieces.push(piece("demi-devant",fittedFront,bodyDetails+fittedDart,frontGuides),...bands("dos",neckBack,armBack),...bands("devant",frontNeck,armFront.map(close)));
-    extraNote=" Vérifie la largeur des enformes et les jonctions d’épaule sur le tracé pince fermée.";
+    extraNote=" vérifie la largeur des enformes et les jonctions d’épaule sur le tracé pince fermée.";
   }
   const pattern=catLayout(courseModules.corsage.modes[mode],pieces,{
     depth:catMeasure("niveau d’emmanchure dos",chest-y0),waist:catMeasure("demi-taille avec aisance",m.waist/2+1),X:catMeasure("valeur à répartir · X",X),Y:catMeasure("répartition initiale · Y",Y)
-  },"Les courbes au pistolet sont lissées numériquement. Contrôle sur papier les raccords et la fermeture des pinces."+extraNote);
+  },"les courbes au pistolet sont lissées numériquement. contrôle sur papier les raccords et la fermeture des pinces."+extraNote);
   return pattern;
 }
 
@@ -1013,7 +1028,7 @@ function drawPrinciples(m,mode){
     return {table:Object.keys(ease).map(k=>[labels[k],m[k],ease[k],m[k]+ease[k]])};
   }
   const mirror=mode==="mirror",w=m.width,h=m.height,a=m.margin;
-  if(w<1||h<1)throw Error("Indique des dimensions supérieures à zéro.");
+  if(w<1||h<1)throw Error("indique des dimensions supérieures à zéro.");
   const x=mirror?-w:0,max=w,end=h+m.hem;
   const seam=[[x,0],[max,0],[max,h],[x,h],[x,0]];
   const cut=[[x-a,-a],[max+a,-a],[max+a,end],[x-a,end]];
@@ -1022,7 +1037,7 @@ function drawPrinciples(m,mode){
   const geometry=catShape(move(cut),catStroke(move(seam),cutLine)+(mirror?catStroke(move([[0,0],[0,h]]),'stroke-dasharray=".5 .15 .1 .15"'):"")+mark(0,end+dy+1.2,mirror?"pièce entière":"exercice · valeurs de couture"));
   const pat=catLayout(courseModules.principes.modes[mode],[{points:move(cut),geometry,guides:{width:[move([[x,h/2],[max,h/2]])],height:[move([[max,0],[max,h]])],margin:[move([[max,h/2],[max+a,h/2]])],hem:[move([[w/2,h],[w/2,end]])]}}],{
     width:catMeasure("largeur de coupe",max-x+2*a),height:catMeasure("hauteur de coupe",end+a)
-  },"Le contour plein indique la coupe. Les pointillés indiquent la couture. En symétrie, le trait mixte montre l’ancien milieu au pli.");
+  },"le contour plein indique la coupe. les pointillés indiquent la couture. en symétrie, le trait mixte montre l’ancien milieu au pli.");
   return pat;
 }
 
@@ -1056,7 +1071,7 @@ function catSummary(m){
     if(p.table){
       catNode("preview").innerHTML=`<table class="ease-table"><thead><tr><th scope="col">mesure</th><th scope="col">corps</th><th scope="col">aisance</th><th scope="col">pour le tracé</th></tr></thead><tbody>
         ${p.table.map(([name,body,ease,total])=>`<tr><th scope="row">${name}</th><td>${format(body)}</td><td>+${format(ease)}</td><td><strong>${format(total)}</strong></td></tr>`).join("")}</tbody></table>`;
-      catNode("notes").textContent="Le tableau reprend les aisances du cours. Les formules de la page corsage les intègrent déjà dans leur propre construction.";
+      catNode("notes").textContent="le tableau reprend les aisances du cours. les formules de la page corsage les intègrent déjà dans leur propre construction.";
       return;
     }
     catPattern=p;
@@ -1114,7 +1129,7 @@ function readCatFields(){
     if(!valid){
       catPattern=null;
       catNode("print").disabled=true;
-      catNode("error").textContent="Entre une mesure en cm entre 0 et 300.";
+      catNode("error").textContent="entre une mesure en cm entre 0 et 300.";
       catNode("error").hidden=false;
       return;
     }
