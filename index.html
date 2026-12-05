@@ -188,6 +188,7 @@ function measureGuides(base,m,hemPoints,length=m.length){
     cap:[capPoints],
     back:[sliceArc(capPoints,0,m.back)],
     front:[sliceArc(capPoints,cap-m.front,cap)],
+    elbowHeight:[[[0,0],[0,m.elbow]]],
     elbow:base.backElbow && base.frontElbow ? [[base.backElbow,base.frontElbow]] : [],
     ease:ease>0 ? [sliceArc(capPoints,m.back,cap-m.front)] : [],
     biceps:[[D,G]],
@@ -387,6 +388,7 @@ function renderGigot(base,m){
   guides.wrist=[onLower(bottom)];
   guides.forearm=[onLower(top)];
   guides.underlap=[-1,1].map(sign=>onLower([[sign*(Y/2-m.underlap),lowerTop+.5],[sign*(X/2-m.underlap),lowerBottom+.5]]));
+  guides.elbowHeight=[[[0,lift],[0,lift+m.elbow]]];
   guides.elbow=[upperBottom];
   guides.length.push([[shift,lowerTop],[shift,lowerBottom]]);
   return {...base,guides,geometry:upper+`<g transform="translate(${shift} 0)">${lower}</g>`,
@@ -426,7 +428,7 @@ const inputGuides={
   front:["front","Emmanchure devant du corsage, reportée sur la tête depuis le dessous de bras devant."],
   back:["back","Emmanchure dos du corsage, reportée sur la tête depuis le dessous de bras dos."],
   length:["length","Longueur de bras saisie. Le dessin montre la longueur de la variante affichée."],
-  elbow:["elbow","Position de la ligne de coude, mesurée depuis l’épaule."],
+  elbow:["elbowHeight","Hauteur du coude · distance verticale de l’épaule à la ligne de coude."],
   elbowRound:["elbow","Tour de coude du corps, comparé à la largeur de la manche au coude."],
   wrist:["wrist","Tour de poignet du corps. Le trait indique le bord de manche correspondant."],
   wristEase:["wrist","Aisance ajoutée au poignet pour les variantes qui l’utilisent."],
@@ -458,7 +460,7 @@ function showMeasure(){
   const input=hoveredInput || focusedInput;
   const inputGuide=inputGuides[input];
   const key=transientMeasure || inputGuide?.[0] || pinnedMeasure;
-  const guideAvailable=!(inputGuide?.[0]==="elbow" && ["papillon","bouffante","tulipe"].includes(mode));
+  const guideAvailable=!(["elbow","elbowHeight"].includes(inputGuide?.[0]) && ["papillon","bouffante","tulipe"].includes(mode));
   const paths=guideAvailable ? (activePattern?.guides?.[key] ?? []) : [];
   const overlay=byId("measure-overlay");
   if(overlay) overlay.innerHTML=paths.filter(points=>points.length>1)
@@ -470,6 +472,7 @@ function showMeasure(){
   if(key==="length" && mode==="gigot") description="Longueur de bras saisie. Les traits suivent l’axe des deux pièces. Le haut comprend le volume ajouté à la tête.";
   if(inputGuide && !transientMeasure){
     description=inputGuide[1];
+    if(key==="elbowHeight" && mode==="gigot") description+=" Le départ correspond à l’épaule de base, sous le volume ajouté.";
     if(key==="elbow" && mode==="gigot") description+=" Le surlignage montre le raccord, 3 cm sous la ligne de coude.";
     if(!paths.some(points=>points.length>1)) description+=" Ce repère ne figure pas sur cette variante.";
   }
