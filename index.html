@@ -18,6 +18,7 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 .base-comparison{display:flex;align-items:center;gap:8px;margin:4px 0 12px;width:fit-content}.base-comparison input{width:16px;height:16px;margin:0;accent-color:#486329}.base-reference{fill:#53708c;fill-opacity:.045;stroke:#526b80;stroke-opacity:.65;stroke-width:1.6;stroke-dasharray:6 4;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .atelier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:20px 0 30px}.atelier-grid a{display:flex;flex-direction:column;gap:10px;padding:20px;background:#fffefa;border:1px solid var(--line);color:var(--ink);text-decoration:none}.atelier-grid a:hover,.atelier-grid a:focus-visible{background:var(--accent)}.atelier-grid strong{font-size:21px}.atelier-grid span,.atelier-back{font-size:14px}.atelier-back{display:inline-block;margin-top:18px;color:inherit}.atelier-back+h1{margin-top:14px}.cat-actions{margin-top:18px}.ease-table{width:100%;border-collapse:collapse;font-size:clamp(11px,2.1vw,15px)}.ease-table th,.ease-table td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}.ease-table thead{background:#edeee5}.ease-table td{white-space:nowrap}
 .bodice-family{flex:1 1 100%;border:1px solid var(--line);background:#fffefa}.bodice-family summary{cursor:pointer;padding:9px 12px;font-size:14px;font-weight:bold}.bodice-family .mode{padding:0 10px 10px;margin:0}.bodice-family button{font-size:13px}
+.atelier-grid .atelier-disabled{display:flex;flex-direction:column;gap:10px;padding:20px;background:#eae9e2;border:1px solid var(--line);color:#646658;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -30,7 +31,7 @@ h1{font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.065em;margin:32
 <div class="atelier-grid">
 <a href="#manches"><strong>manches</strong><span>manche de base et transformations</span></a>
 <a href="#jupe"><strong>jupe</strong><span>jupe de base, Charlotte et panneaux</span></a>
-<a href="#corsage"><strong>corsage</strong><span>corsage de base et déplacements de pince</span></a>
+<div class="atelier-disabled" aria-disabled="true"><strong>corsage</strong><span>en révision</span></div>
 <a href="#principes"><strong>grands principes</strong><span>aisance, valeurs de couture et symétrie</span></a>
 </div>
 </section>
